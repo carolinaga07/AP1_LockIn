@@ -332,3 +332,51 @@ a {
         max-width: 110px;
     }
 }
+
+
+/* Componente global de estados Lock-In */
+
+
+.estado-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    padding: 5px 8px;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+
+.estado-exito {
+    background: #DCE9DF;
+    color: #40694C;
+}
+
+.estado-peligro {
+    background: #F6DDDA;
+    color: #98483F;
+}
+
+.estado-advertencia {
+    background: #FFF1C5;
+    color: #925936;
+}
+
+.estado-info {
+    background: #DCEAFB;
+    color: #345F99;
+}
+
+.estado-finalizado {
+    background: #E6E2F4;
+    color: #63528C;
+}
+
+.estado-neutro {
+    background: #E2E8F0;
+    color: #536477;
+}

@@ -1,0 +1,56 @@
+﻿@using Lock_In.Core.Enums
+
+<span class="estado-badge @ObtenerClase()">
+    @ObtenerTexto()
+</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public Enum Estado { get; set; } = default!;
+
+    private string ObtenerClase()
+    {
+        return Estado switch
+        {
+            EstadoCasillero.Disponible => "estado-exito",
+            EstadoCasillero.Ocupado => "estado-peligro",
+            EstadoCasillero.Inaccesible => "estado-advertencia",
+
+            CondicionCasillero.Bueno => "estado-exito",
+            CondicionCasillero.Regular => "estado-advertencia",
+            CondicionCasillero.Deteriorado => "estado-peligro",
+            CondicionCasillero.Inaccesible => "estado-peligro",
+
+            EstadoAsignacion.PendienteEntrega => "estado-advertencia",
+            EstadoAsignacion.Activa => "estado-info",
+            EstadoAsignacion.Finalizada => "estado-finalizado",
+
+            EstadoInspeccion.Pendiente => "estado-advertencia",
+            EstadoInspeccion.EnProceso => "estado-info",
+            EstadoInspeccion.Completada => "estado-finalizado",
+            EstadoInspeccion.Cancelada => "estado-neutro",
+
+            EstadoLlave.Disponible => "estado-exito",
+            EstadoLlave.Entregada => "estado-info",
+            EstadoLlave.Perdida => "estado-peligro",
+            EstadoLlave.Deteriorada => "estado-advertencia",
+
+            EstadoSolicitud.Pendiente => "estado-advertencia",
+            EstadoSolicitud.Aprobada => "estado-exito",
+            EstadoSolicitud.Rechazada => "estado-peligro",
+            EstadoSolicitud.Cancelada => "estado-neutro",
+
+            _ => "estado-neutro"
+        };
+    }
+
+    private string ObtenerTexto()
+    {
+        return Estado switch
+        {
+            EstadoAsignacion.PendienteEntrega => "Pendiente de entrega",
+            EstadoInspeccion.EnProceso => "En proceso",
+            _ => Estado.ToString()
+        };
+    }
+}

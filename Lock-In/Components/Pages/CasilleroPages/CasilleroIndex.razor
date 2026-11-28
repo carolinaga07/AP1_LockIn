@@ -68,20 +68,26 @@
                         Title="Fila"
                         Sortable="true" />
 
+                       
                         <TemplateColumn Title="Estado">
-                            <span class="badge @ObtenerClaseEstado(context.Estado) px-3 py-2">
-                                @context.Estado
-                            </span>
+                            <EstadoBadge Estado="@context.Estado" />
                         </TemplateColumn>
 
                         <TemplateColumn Title="Llave">
-                            <span class="badge @(context.LlaveDisponible
-                              ? "bg-success"
-                              : "bg-danger") px-3 py-2">
-
-                                @( context.LlaveDisponible )
-                                                    </span>
+                            @if (context.LlaveDisponible)
+                            {
+                                <span class="estado-badge estado-exito">
+                                    Disponible
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="estado-badge estado-peligro">
+                                    No disponible
+                                </span>
+                            }
                         </TemplateColumn>
+
 
                          <TemplateColumn Title="Opciones">
                            <div class="d-flex justify-content-center gap-2">
@@ -139,20 +145,5 @@
             var result = await casillerosService.GetList(c => c.Fila == filaBuscada);
             itemsQueryable = result.Value.AsQueryable();
         }
-    }
-
-    private string ObtenerClaseEstado(EstadoCasillero estado)
-    {
-        switch (estado)
-        {
-            case EstadoCasillero.Disponible:
-                return "est-disponible";
-            case EstadoCasillero.Ocupado:
-                return "est-ocupado";
-            case EstadoCasillero.Inaccesible:
-                return "est-inaccesible";
-            default:
-                return "est-disponible";
-        }   
     }
 }

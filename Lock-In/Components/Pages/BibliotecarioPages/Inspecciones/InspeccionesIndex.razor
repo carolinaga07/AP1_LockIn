@@ -83,22 +83,20 @@
                         @context.Detalles.Count
                     </TemplateColumn>
 
+                  
                     <TemplateColumn Title="Mantenimiento">
                         @{
                             var cantidad = context.Detalles
                                 .Count(d => d.RequiereMantenimiento);
                         }
 
-                        <span class="badge @(cantidad > 0 ? "bg-warning text-dark" : "bg-success") px-3 py-2">
-                            @(cantidad > 0 ? cantidad.ToString() : "Ninguno")
-                        </span>
+                        @(cantidad > 0 ? cantidad.ToString() : "Ninguno")
                     </TemplateColumn>
 
                     <TemplateColumn Title="Estado">
-                        <span class="badge @ObtenerClaseEstado(context.Estado) px-3 py-2">
-                            @context.Estado
-                        </span>
+                        <EstadoBadge Estado="@context.Estado" />
                     </TemplateColumn>
+
 
                     <TemplateColumn Title="Opciones">
                         <div class="d-flex justify-content-center gap-2">
@@ -248,17 +246,5 @@
     private void CerrarDetalles()
     {
         inspeccionSeleccionada = null;
-    }
-
-    private string ObtenerClaseEstado(EstadoInspeccion estado)
-    {
-        return estado switch
-        {
-            EstadoInspeccion.Pendiente => "bg-warning text-dark",
-            EstadoInspeccion.EnProceso => "bg-primary",
-            EstadoInspeccion.Completada => "bg-success",
-            EstadoInspeccion.Cancelada => "bg-danger",
-            _ => "bg-secondary"
-        };
     }
 }
