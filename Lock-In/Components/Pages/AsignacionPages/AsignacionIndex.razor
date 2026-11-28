@@ -61,11 +61,9 @@
                     <PropertyColumn Property="@(a => a.CasilleroId)"
                                     Title="Casillero"
                                     Sortable="true" />
-
+                  
                     <TemplateColumn Title="Estado">
-                        <span class="badge @ObtenerClaseEstado(context.Estado) px-3 py-2">
-                            @context.Estado
-                        </span>
+                        <EstadoBadge Estado="@context.Estado" />
                     </TemplateColumn>
 
                     <TemplateColumn Title="Fecha de entrega">
@@ -232,17 +230,5 @@
         });
 
         result.OnFailure(() => toastService.ShowError("No se ha podido finalizar la asignación."));
-    }
-
-    private string ObtenerClaseEstado(EstadoAsignacion estado)
-    {
-        return estado.ToString() switch
-        {
-            "PendienteEntrega" => "bg-warning text-dark",
-            "Activa" => "bg-success",
-            "Finalizada" => "bg-secondary",
-            "Cancelada" => "bg-danger",
-            _ => "bg-secondary"
-        };
     }
 }

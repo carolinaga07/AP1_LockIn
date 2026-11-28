@@ -91,9 +91,7 @@
                         </TemplateColumn>
 
                         <TemplateColumn Title="Estado">
-                            <span class="badge @ClaseEstado(context.Estado) px-3 py-2">
-                                @context.Estado
-                            </span>
+                            <EstadoBadge Estado="@context.Estado" />
                         </TemplateColumn>
 
                         <TemplateColumn Title="Respuesta">
@@ -276,18 +274,6 @@
         {
             error = "No se pudieron consultar las solicitudes.";
         }
-    }
-
-    private static string ClaseEstado(EstadoSolicitud estado)
-    {
-        return estado switch
-        {
-            EstadoSolicitud.Pendiente => "bg-warning text-dark",
-            EstadoSolicitud.Aprobada => "bg-success",
-            EstadoSolicitud.Rechazada => "bg-danger",
-            EstadoSolicitud.Cancelada => "bg-secondary",
-            _ => "bg-secondary"
-        };
     }
 
     private void SeleccionarCancelacion(Solicitudes solicitud)
