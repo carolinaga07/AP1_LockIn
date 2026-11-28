@@ -86,6 +86,7 @@
 
             @* Tabla de solicitudes *@
             
+            <div class="lock-table-scroll">
             <div class="table-responsive">
                 <QuickGrid Items="ListaSolicitudes.AsQueryable()"
                            Class="table table-hover align-middle text-center mt-3">
@@ -143,7 +144,9 @@
                     </TemplateColumn>
 
                 </QuickGrid>
-            </div>
+              
+              </div>
+          </div>
 
 
             @if (ListaSolicitudes.Count == 0)

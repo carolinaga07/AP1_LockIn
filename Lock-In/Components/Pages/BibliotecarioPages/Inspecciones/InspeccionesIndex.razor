@@ -61,6 +61,7 @@
                 </div>
             </div>
 
+            <div class="lock-table-scroll">
             <div class="table-responsive mt-3">
 
                 <QuickGrid Items="@itemsQueryable"
@@ -116,7 +117,7 @@
                     </TemplateColumn>
 
                 </QuickGrid>
-
+                </div>
             </div>
 
             @if (inspeccionSeleccionada is not null)
@@ -133,6 +134,7 @@
                         </button>
                     </div>
 
+                    <div class="lock-table-scroll">
                     <div class="table-responsive">
                         <QuickGrid Items="@detallesQueryable"
                                    Class="table table-hover align-middle text-center">
@@ -156,6 +158,7 @@
 
                         </QuickGrid>
                     </div>
+                  </div>
                 </div>
             }
 

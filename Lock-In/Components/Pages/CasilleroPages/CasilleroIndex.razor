@@ -50,9 +50,11 @@
                 </div>
              </div>
             
+             
             <div class="table-responsive mt-3">
                 @if (itemsQueryable is not null)
                 {
+                    <div class="lock-table-scroll">
                     <QuickGrid Items="@itemsQueryable"
                     Class="table table-hover align-middle text-center mt-3">
 
@@ -100,8 +102,10 @@
                          </TemplateColumn>
 
                     </QuickGrid>
+                    </div>
                 }
             </div>
+            
 
         </div>
         <div class="card-footer d-flex justify-content-between align-items-center">

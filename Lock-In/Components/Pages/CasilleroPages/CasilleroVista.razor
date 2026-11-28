@@ -67,10 +67,14 @@
                 }
             </div>
         </div>
-        @*Fila Activa*@
-        <div class="card bg-danger text-white p-2 shadow mb-2">
-            <h5 class="m-0 fw-bold">Fila @FilaSeleccionada - Casilleros</h5>
-        </div>
+        
+            @* Fila Activa *@
+            <div class="lock-fila-header mb-2">
+                <h5 class="m-0">
+                    Fila @FilaSeleccionada - Casilleros
+                </h5>
+            </div>
+
         @*cuadricula*@
         <div class="row g-3">
             @if (listaCasilleros == null)
