@@ -1,0 +1,318 @@
+﻿@page "/Mantenimientos/Create"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador,Bibliotecario")]
+
+@inject MantenimientosService mantenimientosService
+@inject InspeccionesService inspeccionesService
+@inject IDbContextFactory<Contexto> contextFactory
+@inject NavigationManager navigationManager
+@inject ToastService toastService
+
+<PageTitle>Registro de Mantenimientos</PageTitle>
+
+<div class="container mt-4 mb-5">
+    <div class="card shadow-lg border-0">
+
+        <div class="card-header text-center py-3">
+            <h5 class="card-title mb-0">
+                Registro de Mantenimientos
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+
+            <EditForm Model="mantenimiento" OnValidSubmit="Guardar">
+                <DataAnnotationsValidator />
+
+                <h6 class="fw-bold mb-3">Datos generales</h6>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Número de mantenimiento</label>
+                        <input class="form-control" value="Nuevo" disabled />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Inspección (opcional)</label>
+                        <InputNumber class="form-control" @bind-Value="mantenimiento.InspeccionId" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Fecha de registro</label>
+                        <InputDate class="form-control" @bind-Value="mantenimiento.FechaRegistro" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Estado</label>
+                        <InputSelect class="form-select" @bind-Value="mantenimiento.Estado">
+                            <option value="@EstadoMantenimiento.Pendiente">Pendiente</option>
+                            <option value="@EstadoMantenimiento.EnProceso">En proceso</option>
+                            <option value="@EstadoMantenimiento.Finalizado">Finalizado</option>
+                        </InputSelect>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Observaciones generales</label>
+                    <InputTextArea class="form-control" rows="2" @bind-Value="mantenimiento.Observaciones" />
+                </div>
+
+                <hr />
+
+                <h6 class="fw-bold mb-3">Agregar Casillero al Mantenimiento</h6>
+
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label">Casillero</label>
+                        <select class="form-select" @bind="nuevoDetalle.CasilleroId">
+                            <option value="0">Seleccione...</option>
+                            @foreach (var c in casillerosDisponibles)
+                            {
+                                <option value="@c.CasilleroId">#@c.Numero (@c.Estado)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Tipo de mantenimiento</label>
+                        <InputSelect class="form-select" @bind-Value="nuevoDetalle.TipoMantenimiento">
+                            @foreach (var tipo in Enum.GetValues<TipoMantenimiento>())
+                            {
+                                <option value="@tipo">@tipo</option>
+                            }
+                        </InputSelect>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Motivo</label>
+                        <input class="form-control" @bind="nuevoDetalle.Motivo" placeholder="Ej. Cerradura trabada" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <button type="button" class="btn btn-primary w-100" @onclick="AgregarDetalle">
+                            <i class="bi bi-plus-circle me-1"></i> Agregar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row g-3 mt-1">
+                    <div class="col-md-6">
+                        <label class="form-label">Descripción del trabajo</label>
+                        <input class="form-control" @bind="nuevoDetalle.DescripcionTrabajo" placeholder="Trabajo realizado o previsto" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Observaciones del detalle</label>
+                        <input class="form-control" @bind="nuevoDetalle.Observaciones" />
+                    </div>
+                </div>
+
+                <div class="table-responsive mt-4">
+                    <QuickGrid Items="DetallesGrid"
+                               Class="table table-bordered table-hover align-middle text-center">
+
+                        <TemplateColumn Title="Casillero" Context="d">
+                            @ObtenerNumeroCasillero(d.CasilleroId)
+                        </TemplateColumn>
+
+                        <PropertyColumn Property="@(d => d.TipoMantenimiento)" Title="Tipo" />
+
+                        <TemplateColumn Title="Motivo" Context="d">
+                            @(string.IsNullOrWhiteSpace(d.Motivo) ? "Sin motivo" : d.Motivo)
+                        </TemplateColumn>
+
+                        <TemplateColumn Title="Trabajo" Context="d">
+                            @(string.IsNullOrWhiteSpace(d.DescripcionTrabajo) ? "Sin descripción" : d.DescripcionTrabajo)
+                        </TemplateColumn>
+
+                        @if (mantenimiento.Estado == EstadoMantenimiento.Finalizado)
+                        {
+                            <TemplateColumn Title="Reparación exitosa" Context="d">
+                                <input type="checkbox"
+                                       class="form-check-input"
+                                       checked="@(d.ReparacionExitosa == true)"
+                                       @onchange="(e) => d.ReparacionExitosa = (bool?)e.Value" />
+                            </TemplateColumn>
+                        }
+
+                        <TemplateColumn Title="Acciones" Context="d">
+                            <button type="button"
+                                    class="btn btn-outline-danger btn-sm"
+                                    @onclick="() => EliminarDetalle(d)">
+                                Eliminar
+                            </button>
+                        </TemplateColumn>
+
+                    </QuickGrid>
+
+                    @if (!mantenimiento.Detalles.Any())
+                    {
+                        <div class="text-center text-muted py-3">
+                            No se han agregado casilleros.
+                        </div>
+                    }
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <button type="button"
+                            class="btn btn-secondary"
+                            disabled="@guardando"
+                            @onclick="Volver">
+                        Cancelar
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-success"
+                            disabled="@guardando">
+                        @(guardando ? "Guardando..." : "Guardar Mantenimiento")
+                    </button>
+                </div>
+
+            </EditForm>
+
+        </div>
+    </div>
+</div>
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
+
+    [SupplyParameterFromQuery]
+    public int? InspeccionId { get; set; }
+
+    private Mantenimientos mantenimiento { get; set; } = new();
+    private DetalleMantenimientos nuevoDetalle { get; set; } = new();
+    private List<Casilleros> casilleros { get; set; } = new();
+    private bool guardando = false;
+
+    private IQueryable<DetalleMantenimientos> DetallesGrid =>
+        mantenimiento.Detalles.AsQueryable();
+
+    private List<Casilleros> casillerosDisponibles =>
+        casilleros
+            .Where(c => !mantenimiento.Detalles.Any(d => d.CasilleroId == c.CasilleroId))
+            .ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await using var contexto = await contextFactory.CreateDbContextAsync();
+
+        casilleros = await contexto.Casilleros
+            .AsNoTracking()
+            .OrderBy(c => c.Numero)
+            .ToListAsync();
+
+        if (InspeccionId.HasValue)
+        {
+            var resp = await inspeccionesService.Buscar(InspeccionId.Value);
+            if (resp.IsSuccess && resp.Value != null)
+            {
+                mantenimiento.InspeccionId = resp.Value.InspeccionId;
+                foreach (var det in resp.Value.Detalles.Where(d => d.RequiereMantenimiento))
+                {
+                    mantenimiento.Detalles.Add(new DetalleMantenimientos
+                    {
+                        CasilleroId = det.CasilleroId,
+                        DetalleInspeccionId = det.DetalleId,
+                        Motivo = det.Observaciones ?? $"Condición: {det.Condicion}",
+                        ReparacionExitosa = false
+                    });
+                }
+            }
+        }
+    }
+
+    private string ObtenerNumeroCasillero(int casilleroId)
+    {
+        var c = casilleros.FirstOrDefault(x => x.CasilleroId == casilleroId);
+        return c != null ? $"#{c.Numero}" : "Desconocido";
+    }
+
+    private void AgregarDetalle()
+    {
+        if (nuevoDetalle.CasilleroId <= 0)
+        {
+            toastService.ShowError("Seleccione un casillero.");
+            return;
+        }
+
+        if (mantenimiento.Detalles.Any(d => d.CasilleroId == nuevoDetalle.CasilleroId))
+        {
+            toastService.ShowError("El casillero ya está agregado.");
+            return;
+        }
+
+        mantenimiento.Detalles.Add(new DetalleMantenimientos
+        {
+            CasilleroId = nuevoDetalle.CasilleroId,
+            TipoMantenimiento = nuevoDetalle.TipoMantenimiento,
+            Motivo = nuevoDetalle.Motivo,
+            DescripcionTrabajo = nuevoDetalle.DescripcionTrabajo,
+            Observaciones = nuevoDetalle.Observaciones,
+            ReparacionExitosa = false
+        });
+
+        nuevoDetalle = new DetalleMantenimientos();
+    }
+
+    private void EliminarDetalle(DetalleMantenimientos detalle)
+    {
+        mantenimiento.Detalles.Remove(detalle);
+    }
+
+    private async Task Guardar()
+    {
+        if (guardando)
+            return;
+
+        if (!mantenimiento.Detalles.Any())
+        {
+            toastService.ShowError("Debe agregar al menos un casillero.");
+            return;
+        }
+
+        if (AuthenticationStateTask == null)
+        {
+            toastService.ShowError("No se pudo obtener la autenticación.");
+            return;
+        }
+
+        guardando = true;
+
+        try
+        {
+            var authState = await AuthenticationStateTask;
+            var usuarioId = authState.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrWhiteSpace(usuarioId))
+            {
+                toastService.ShowError("No se identificó el usuario responsable.");
+                return;
+            }
+
+            mantenimiento.UsuarioId = usuarioId;
+
+            var resultado = await mantenimientosService.Guardar(mantenimiento);
+
+            if (resultado.IsSuccess)
+            {
+                toastService.ShowSuccess("Mantenimiento guardado correctamente.");
+                navigationManager.NavigateTo("/Mantenimientos");
+            }
+            else
+            {
+                toastService.ShowError(resultado.Error.Description);
+            }
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private void Volver()
+    {
+        navigationManager.NavigateTo("/Mantenimientos");
+    }
+}
