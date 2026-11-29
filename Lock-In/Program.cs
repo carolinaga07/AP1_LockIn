@@ -1,12 +1,13 @@
+using Lock_In.BackgroundServices;
 using Lock_In.Components;
 using Lock_In.Components.Account;
+using Lock_In.Core.Entities;
+using Lock_In.Infrastructure.Context;
+using Lock_In.Infrastructure.Data;
+using Lock_In.Infrastructure.Services;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Lock_In.Infrastructure.Context;
-using Lock_In.Core.Entities;
-using Lock_In.Infrastructure.Services;
-using Lock_In.Infrastructure.Data;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -70,7 +71,27 @@ builder.Services.AddScoped<NotificacionesService>();
 builder.Services.AddScoped<NotificacionesTiempoRealService>();
 builder.Services.AddScoped<InspeccionesService>();
 builder.Services.AddScoped<MantenimientosService>();
+builder.Services.AddScoped<SincronizacionPenalizacionesService>();
+builder.Services.AddHostedService<SincronizacionPenalizacionesWorker>();
+builder.Services.AddScoped<SincronizacionEstadosPenalizacionesService>();
+builder.Services.AddScoped<PenalizacionesService>();
 builder.Services.AddBlazorBootstrap();
+
+
+builder.Services.AddHttpClient<RegistroApiClient>(
+    (serviceProvider, client) =>
+    {
+        var configuration =
+            serviceProvider.GetRequiredService<IConfiguration>();
+
+        var baseUrl = configuration["RegistroApi:BaseUrl"]
+            ?? throw new InvalidOperationException(
+                "No se configuró RegistroApi:BaseUrl.");
+
+        client.BaseAddress = new Uri(baseUrl);
+        client.Timeout = TimeSpan.FromSeconds(15);
+    });
+
 
 var app = builder.Build();
 

@@ -40,6 +40,10 @@
             EstadoSolicitud.Rechazada => "estado-peligro",
             EstadoSolicitud.Cancelada => "estado-neutro",
 
+            EstadoPenalizacionRegistro.Pendiente => "estado-advertencia",
+            EstadoPenalizacionRegistro.Pagada => "estado-exito",
+            EstadoPenalizacionRegistro.Anulada => "estado-neutro",
+
             _ => "estado-neutro"
         };
     }

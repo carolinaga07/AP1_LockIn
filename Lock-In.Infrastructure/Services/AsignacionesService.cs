@@ -4,6 +4,7 @@ using System.Linq.Expressions;
 using Lock_In.Core.Entities;
 using Lock_In.Core.Enums;
 using Lock_In.Infrastructure.Context;
+using System.Data;
 
 namespace Lock_In.Infrastructure.Services;
     public class AsignacionesService(IDbContextFactory<Contexto> contextFactory) : IServiceResult<Asignaciones, int>
@@ -134,43 +135,64 @@ namespace Lock_In.Infrastructure.Services;
                 : Result.Failure(new Error("Error al guardar", "No se pudo registrar la entrega de la llave."));
         }
 
-        public async Task<Result> FinalizarAsignacion(int asignacionId, EstadoLlave estadoFinalLlave)
+
+    public async Task<Result> FinalizarAsignacion(
+        int asignacionId,
+        EstadoLlave estadoFinalLlave)
+    {
+        if (estadoFinalLlave is not (
+            EstadoLlave.Disponible or
+            EstadoLlave.Deteriorada or
+            EstadoLlave.Perdida))
         {
-            if (estadoFinalLlave is not (EstadoLlave.Disponible or EstadoLlave.Deteriorada or EstadoLlave.Perdida))
-            {
-                return Result.Failure(new Error(
-                    "Estado de llave inválido",
-                    "Seleccione un estado final válido para la llave."));
-            }
+            return Result.Failure(new Error(
+                "Estado de llave inválido",
+                "Seleccione un estado final válido para la llave."));
+        }
 
-            await using var contexto = await contextFactory.CreateDbContextAsync();
+        await using var contexto =
+            await contextFactory.CreateDbContextAsync();
 
+        await using var transaccion =
+            await contexto.Database.BeginTransactionAsync(
+                IsolationLevel.Serializable);
+
+        try
+        {
             var asignacion = await contexto.Asignaciones
                 .Include(a => a.Casillero)
                 .Include(a => a.Llave)
-                .FirstOrDefaultAsync(a => a.AsignacionId == asignacionId);
+                .FirstOrDefaultAsync(a =>
+                    a.AsignacionId == asignacionId);
 
             if (asignacion == null)
             {
-                return Result.Failure(new Error("Asignación no encontrada", "La asignación no existe."));
+                return Result.Failure(new Error(
+                    "Asignación no encontrada",
+                    "La asignación indicada no existe."));
             }
-  
+
             if (asignacion.Estado == EstadoAsignacion.Finalizada)
             {
-                return Result.Failure(
-                new Error(
+                return Result.Failure(new Error(
                     "Ya finalizada",
                     "La asignación ya se encuentra finalizada."));
             }
 
             if (asignacion.Estado != EstadoAsignacion.Activa)
             {
-            return Result.Failure(
-                new Error(
+                return Result.Failure(new Error(
                     "Estado inválido",
                     "Solo se pueden finalizar asignaciones activas."));
             }
 
+            if (asignacion.Llave == null ||
+                asignacion.Casillero == null)
+            {
+                return Result.Failure(new Error(
+                    "Datos incompletos",
+                    "La asignación no tiene llave o casillero asociado."));
+            }
 
             asignacion.Estado = EstadoAsignacion.Finalizada;
             asignacion.FechaDevolucion = DateTime.UtcNow;
@@ -178,63 +200,139 @@ namespace Lock_In.Infrastructure.Services;
             switch (estadoFinalLlave)
             {
                 case EstadoLlave.Disponible:
-                    if (asignacion.Llave != null)
-                    {
-                        asignacion.Llave.Estado = EstadoLlave.Disponible;
-                        asignacion.Llave.Activa = true;
-                    }
-                    if (asignacion.Casillero != null)
-                    {
-                        asignacion.Casillero.Estado = EstadoCasillero.Disponible;
-                        asignacion.Casillero.MotivoInaccesibilidad = null;
-                        asignacion.Casillero.LlaveDisponible = true;
-                    }
+
+                    asignacion.Llave.Estado =
+                        EstadoLlave.Disponible;
+
+                    asignacion.Llave.Activa = true;
+
+                    asignacion.Casillero.Estado =
+                        EstadoCasillero.Disponible;
+
+                    asignacion.Casillero.MotivoInaccesibilidad =
+                        null;
+
+                    asignacion.Casillero.LlaveDisponible = true;
+
                     break;
 
                 case EstadoLlave.Deteriorada:
-                    if (asignacion.Llave != null)
-                    {
-                        asignacion.Llave.Estado = EstadoLlave.Deteriorada;
-                        asignacion.Llave.Activa = false;
-                    }
-                    if (asignacion.Casillero != null)
-                    {
-                        asignacion.Casillero.Estado = EstadoCasillero.Inaccesible;
-                        asignacion.Casillero.MotivoInaccesibilidad = "Mantenimiento";
-                        asignacion.Casillero.LlaveDisponible = false;
-                    }
+
+                    asignacion.Llave.Estado =
+                        EstadoLlave.Deteriorada;
+
+                    asignacion.Llave.Activa = false;
+
+                    asignacion.Casillero.Estado =
+                        EstadoCasillero.Inaccesible;
+
+                    asignacion.Casillero.MotivoInaccesibilidad =
+                        "Mantenimiento";
+
+                    asignacion.Casillero.LlaveDisponible = false;
+
                     break;
 
                 case EstadoLlave.Perdida:
-                    if (asignacion.Llave != null)
+
+                    asignacion.Llave.Estado =
+                        EstadoLlave.Perdida;
+
+                    asignacion.Llave.Activa = false;
+
+                    asignacion.Casillero.Estado =
+                        EstadoCasillero.Inaccesible;
+
+                    asignacion.Casillero.MotivoInaccesibilidad =
+                        "Llave perdida";
+
+                    asignacion.Casillero.LlaveDisponible = false;
+
+                    int perdidasAnteriores =
+                        await contexto.PerdidasLlaves
+                            .CountAsync(p =>
+                                p.EstudianteId ==
+                                asignacion.EstudianteId);
+
+                    int numeroPerdida =
+                        perdidasAnteriores + 1;
+
+                    int bloquesAdicionales =
+                        (numeroPerdida - 1) / 3;
+
+                    decimal monto =
+                        300m + bloquesAdicionales * 250m;
+
+                    var perdida = new PerdidasLlaves
                     {
-                        asignacion.Llave.Estado = EstadoLlave.Perdida;
-                        asignacion.Llave.Activa = false;
-                    }
-                    if (asignacion.Casillero != null)
-                    {
-                        asignacion.Casillero.Estado = EstadoCasillero.Inaccesible;
-                        asignacion.Casillero.MotivoInaccesibilidad = "Llave Pérdida";
-                        asignacion.Casillero.LlaveDisponible = false;
-                    }
+                        AsignacionId =
+                            asignacion.AsignacionId,
+
+                        EstudianteId =
+                            asignacion.EstudianteId,
+
+                        LlaveId =
+                            asignacion.LlaveId,
+
+                        OrigenId =
+                            Guid.NewGuid(),
+
+                        NumeroPerdida =
+                            numeroPerdida,
+
+                        Monto =
+                            monto,
+
+                        FechaRegistro =
+                            DateTime.UtcNow,
+
+                        EnviadaRegistro =
+                            false,
+
+                        IntentosEnvio =
+                            0
+                    };
+
+                    contexto.PerdidasLlaves.Add(perdida);
+
                     break;
             }
 
-            var guardado = await contexto.SaveChangesAsync();
-            return guardado > 0
-                ? Result.Success()
-                : Result.Failure(new Error("Error al guardar", "No se pudo finalizar la asignación."));
-        }
+            await contexto.SaveChangesAsync();
 
-        public async Task<int> ContarLlavesPerdidas(int estudianteId)
+            await transaccion.CommitAsync();
+
+            return Result.Success();
+        }
+        catch (DbUpdateException)
         {
-            await using var contexto = await contextFactory.CreateDbContextAsync();
+            await transaccion.RollbackAsync();
 
-            return await contexto.Asignaciones
-                .AsNoTracking()
-                .Where(a => a.EstudianteId == estudianteId && a.Llave != null && a.Llave.Estado == EstadoLlave.Perdida)
-                .CountAsync();
+            return Result.Failure(new Error(
+                "Error de concurrencia",
+                "No se pudo registrar la operación. " +
+                "Compruebe si otra operación modificó " +
+                "la asignación o el historial de pérdidas."));
         }
+        catch (Exception)
+        {
+            await transaccion.RollbackAsync();
+
+            return Result.Failure(new Error(
+                "Error al finalizar",
+                "Ocurrió un error al finalizar la asignación."));
+        }
+     }
+
+    public async Task<int> ContarLlavesPerdidas(int estudianteId)
+    {
+        await using var contexto =
+            await contextFactory.CreateDbContextAsync();
+
+        return await contexto.PerdidasLlaves
+            .AsNoTracking()
+            .CountAsync(p => p.EstudianteId == estudianteId);
+    }
 
         public async Task<bool> TienePenalizacionPorLlavesPerdidas(int estudianteId)
         {

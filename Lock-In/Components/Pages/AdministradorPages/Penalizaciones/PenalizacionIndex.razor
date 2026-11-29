@@ -1,0 +1,442 @@
+﻿@page "/Penalizaciones"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador, Bibliotecario")]
+
+@inject PenalizacionesService penalizacionesService
+@inject ToastService toastService
+
+<PageTitle>Registro de Penalizaciones</PageTitle>
+
+<div class="container">
+    <div class="card shadow-lg">
+
+        <div class="card-header">
+            <h5 class="card-title m-0">
+                Registro de Penalizaciones
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card border-warning">
+                        <div class="card-body">
+                            <small>Penalizaciones pendientes</small>
+                            <h4>@CantidadPendientes</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card border-success">
+                        <div class="card-body">
+                            <small>Penalizaciones pagadas</small>
+                            <h4>@CantidadPagadas</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card border-danger">
+                        <div class="card-body">
+                            <small>Monto pendiente</small>
+                            <h4>@MontoPendiente.ToString("N2") DOP</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">
+                        <strong>Buscar por matrícula</strong>
+                    </label>
+                    <input class="form-control"
+                           @bind="busqueda"
+                           @bind:event="oninput"
+                           placeholder="Ingrese una matrícula..." />
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">
+                        <strong>Filtrar por estado</strong>
+                    </label>
+                    <select class="form-select" @bind="estadoFiltro">
+                        <option value="">Todos</option>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="Pagada">Pagada</option>
+                        <option value="Anulada">Anulada</option>
+                        <option value="SinEnviar">Sin enviar</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button class="btn btn-primary w-100"
+                            @onclick="CargarPenalizaciones"
+                            disabled="@cargando">
+                        Actualizar
+                    </button>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(error))
+            {
+                <div class="alert alert-danger">@error</div>
+            }
+
+            <div class="penalizaciones-grid-container">
+                <QuickGrid Items="@PenalizacionesFiltradas.AsQueryable()"
+                           Class="table table-striped table-hover table-bordered">
+
+                    <PropertyColumn Property="@(p => p.Matricula)"
+                                    Title="Matrícula"
+                                    Sortable="true" />
+
+                    <PropertyColumn Property="@(p => p.NumeroPerdida)"
+                                    Title="N.º pérdida"
+                                    Sortable="true" />
+
+                    <TemplateColumn Title="Monto">
+                        @context.Monto.ToString("N2") DOP
+                    </TemplateColumn>
+                    <TemplateColumn Title="Estado">
+                        @if (!context.EnviadaRegistro)
+                        {
+                            <span class="estado-badge estado-peligro">
+                                Sin enviar
+                            </span>
+                        }
+                        else if (context.EstadoRegistro.HasValue)
+                        {
+                            <EstadoBadge Estado="@context.EstadoRegistro.Value" />
+                        }
+                        else
+                        {
+                            <span class="estado-badge estado-neutro">
+                                Sin confirmar
+                            </span>
+                        }
+                    </TemplateColumn>
+
+                    <TemplateColumn Title="Fecha de registro">
+                        @context.FechaRegistro.ToString("dd/MM/yyyy")
+                    </TemplateColumn>
+
+                    <TemplateColumn Title="Fecha de pago">
+                        @(context.FechaPagoRegistro?.ToString("dd/MM/yyyy") ?? "—")
+                    </TemplateColumn>
+
+                    <TemplateColumn Title="Acciones">
+                        <button class="btn btn-sm btn-outline-primary"
+                                @onclick="() => VerDetalle(context)">
+                            Ver detalle
+                        </button>
+                    </TemplateColumn>
+
+                </QuickGrid>
+            </div>
+
+            @if (!PenalizacionesFiltradas.Any() && !cargando)
+            {
+                <div class="text-center text-muted py-3">
+                    No se encontraron penalizaciones.
+                </div>
+            }
+
+        </div>
+    </div>
+</div>
+
+@if (detalleSeleccionado is not null)
+{
+    <div class="modal-backdrop fade show"></div>
+
+    <div class="modal fade show d-block"
+         tabindex="-1"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="tituloDetallePenalizacion">
+
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title"
+                        id="tituloDetallePenalizacion">
+                        Detalle de Penalización
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            aria-label="Cerrar"
+                            @onclick="CerrarDetalle">
+                    </button>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(error))
+                {
+                    <div class="alert alert-danger" role="alert">
+                        @error
+                    </div>
+                }
+
+                <div class="modal-body">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <strong>Matrícula</strong>
+                            <div>@detalleSeleccionado.Matricula</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Número de pérdida</strong>
+                            <div>@detalleSeleccionado.NumeroPerdida</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Monto</strong>
+                            <div>
+                                RD$ @detalleSeleccionado.Monto.ToString("N2")
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Estado</strong>
+                            <div class="mt-1">
+                                @if (!detalleSeleccionado.EnviadaRegistro)
+                                {
+                                    <span class="estado-badge estado-peligro">
+                                        Sin enviar
+                                    </span>
+                                }
+                                else if (detalleSeleccionado.EstadoRegistro.HasValue)
+                                {
+                                    <EstadoBadge Estado="@detalleSeleccionado.EstadoRegistro.Value" />
+                                }
+                                else
+                                {
+                                    <span class="estado-badge estado-neutro">
+                                        Sin confirmar
+                                    </span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Fecha de registro</strong>
+                            <div>
+                                @detalleSeleccionado.FechaRegistro.ToString("dd/MM/yyyy HH:mm")
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Fecha de pago</strong>
+                            <div>
+                                @(detalleSeleccionado.FechaPagoRegistro?.ToString("dd/MM/yyyy HH:mm") ?? "No registrada")
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Fecha de anulación</strong>
+                            <div>
+                                @(detalleSeleccionado.FechaAnulacionRegistro?.ToString("dd/MM/yyyy HH:mm") ?? "No registrada")
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Última sincronización</strong>
+                            <div>
+                                @(detalleSeleccionado.UltimaConsultaRegistro?.ToString("dd/MM/yyyy HH:mm") ?? "Sin consultar")
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>ID de pérdida</strong>
+                            <div>@detalleSeleccionado.PerdidaLlaveId</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>ID en Registro.API</strong>
+                            <div>
+                                @(detalleSeleccionado.PenalizacionRegistroId?.ToString() ?? "No asignado")
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-primary"
+                            disabled="@(actualizandoEstado ||
+                                        !detalleSeleccionado.EnviadaRegistro)"
+                            @onclick="ActualizarEstadoPenalizacion">
+
+                        @if (actualizandoEstado)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2"
+                                  aria-hidden="true"></span>
+                            <span>Consultando...</span>
+                        }
+                        else
+                        {
+                            <span>Actualizar estado</span>
+                        }
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            disabled="@actualizandoEstado"
+                            @onclick="CerrarDetalle">
+                        Cerrar
+                    </button>
+
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<PenalizacionConsultaDto> penalizaciones = new();
+
+    private string busqueda = string.Empty;
+    private string estadoFiltro = string.Empty;
+    private string? error;
+    private bool cargando;
+
+    private PenalizacionConsultaDto? detalleSeleccionado;
+
+    private bool actualizandoEstado = false;
+
+    private IEnumerable<PenalizacionConsultaDto> PenalizacionesFiltradas =>
+        penalizaciones.Where(p =>
+            (string.IsNullOrWhiteSpace(busqueda) ||
+             p.Matricula.Contains(
+                 busqueda.Trim(),
+                 StringComparison.OrdinalIgnoreCase)) &&
+            (string.IsNullOrWhiteSpace(estadoFiltro) ||
+             ObtenerClaveEstado(p) == estadoFiltro));
+
+    private int CantidadPendientes =>
+        penalizaciones.Count(p =>
+            p.EnviadaRegistro &&
+            p.EstadoRegistro == EstadoPenalizacionRegistro.Pendiente);
+
+    private int CantidadPagadas =>
+        penalizaciones.Count(p =>
+            p.EstadoRegistro == EstadoPenalizacionRegistro.Pagada);
+
+    private decimal MontoPendiente =>
+        penalizaciones
+            .Where(p =>
+                p.EstadoRegistro == EstadoPenalizacionRegistro.Pendiente)
+            .Sum(p => p.Monto);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarPenalizaciones();
+    }
+
+    private async Task CargarPenalizaciones()
+    {
+        cargando = true;
+        error = null;
+
+        try
+        {
+            var resultado = await penalizacionesService.GetList(p => true);
+
+            if (resultado.IsSuccess)
+            {
+                penalizaciones = resultado.Value ?? new();
+            }
+            else
+            {
+                error = "No se pudieron cargar las penalizaciones.";
+            }
+        }
+        catch (Exception)
+        {
+            error = "Ocurrió un error al consultar las penalizaciones.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private static string ObtenerClaveEstado(PenalizacionConsultaDto p)
+    {
+        if (!p.EnviadaRegistro)
+            return "SinEnviar";
+
+        return p.EstadoRegistro?.ToString() ?? "Pendiente";
+    }
+
+    private static string ObtenerTextoEstado(PenalizacionConsultaDto p)
+    {
+        if (!p.EnviadaRegistro)
+            return "Sin enviar";
+
+        return p.EstadoRegistro?.ToString() ?? "Sin confirmar";
+    }
+
+    private void VerDetalle(PenalizacionConsultaDto penalizacion)
+    {
+        error = null;
+        detalleSeleccionado = penalizacion;
+    }
+
+    private void CerrarDetalle()
+    {
+        detalleSeleccionado = null;
+    }
+
+
+    private async Task ActualizarEstadoPenalizacion()
+    {
+        if (detalleSeleccionado is null || actualizandoEstado)
+            return;
+
+        actualizandoEstado = true;
+
+        try
+        {
+            int perdidaLlaveId = detalleSeleccionado.PerdidaLlaveId;
+
+            var resultado = await penalizacionesService
+                .ActualizarEstadoAsync(perdidaLlaveId);
+
+            if (resultado.IsSuccess)
+            {
+                await CargarPenalizaciones();
+
+                detalleSeleccionado = penalizaciones
+                    .FirstOrDefault(p =>
+                        p.PerdidaLlaveId == perdidaLlaveId);
+
+                toastService.ShowSuccess("La penalizacion fue cargada correctamente");
+            }
+            else
+            {
+                error = "No se pudo actualizar el estado de la penalización.";
+            }
+        }
+        catch (Exception)
+        {
+            error = "Ocurrió un error al consultar Registro.API.";
+        }
+        finally
+        {
+            actualizandoEstado = false;
+        }
+    }
+
+}
