@@ -50,5 +50,9 @@ namespace Lock_In.Core.Entities
 
         [MaxLength(500)]
         public string? Observaciones { get; set; }
+
+        [InverseProperty(nameof(DetalleMantenimientos.Mantenimiento))]
+        public ICollection<DetalleMantenimientos> Detalles { get; set; }
+        = new List<DetalleMantenimientos>();
     }
 }

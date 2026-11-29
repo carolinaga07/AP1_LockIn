@@ -22,6 +22,7 @@ public class Contexto : IdentityDbContext<ApplicationUser>
     public DbSet<Inspecciones> Inspecciones { get; set; }
     public DbSet<DetalleInspecciones> DetalleInspecciones { get; set; }
     public DbSet<Mantenimientos> Mantenimientos { get; set; }
+    public DbSet<DetalleMantenimientos> DetalleMantenimientos { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -83,11 +84,6 @@ public class Contexto : IdentityDbContext<ApplicationUser>
         //Mantenimientos
         modelBuilder.Entity<Mantenimientos>(entity =>
         {
-            entity.HasOne(m => m.Casillero)
-                .WithMany()
-                .HasForeignKey(m => m.CasilleroId)
-                .OnDelete(DeleteBehavior.Restrict);
-
             entity.HasOne(m => m.Inspeccion)
                 .WithMany()
                 .HasForeignKey(m => m.InspeccionId)
@@ -97,6 +93,24 @@ public class Contexto : IdentityDbContext<ApplicationUser>
                 .WithMany()
                 .HasForeignKey(m => m.UsuarioId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasMany(m => m.Detalles)
+                .WithOne(d => d.Mantenimiento)
+                .HasForeignKey(d => d.MantenimientoId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<DetalleMantenimientos>(entity =>
+        {
+            entity.HasOne(d => d.Casillero)
+                .WithMany()
+                .HasForeignKey(d => d.CasilleroId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(d => d.DetalleInspeccion)
+                .WithMany()
+                .HasForeignKey(d => d.DetalleInspeccionId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
     }
 }
