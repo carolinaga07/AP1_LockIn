@@ -232,20 +232,9 @@ namespace Lock_In.Infrastructure.Services
 
                 if (!tieneAsignacionActiva)
                 {
-                    bool llaveNoOperativa = casillero.Llave != null &&
-                        (!casillero.Llave.Activa ||
-                         casillero.Llave.Estado == EstadoLlave.Perdida ||
-                         casillero.Llave.Estado == EstadoLlave.Deteriorada);
-
-                    if (llaveNoOperativa)
-                    {
-                        return Result.Failure(new Error(
-                            "Llave no operativa",
-                            $"El casillero #{casillero.Numero} no puede rehabilitarse mientras su llave esté perdida, deteriorada o inactiva."));
-                    }
-
                     casillero.Estado = EstadoCasillero.Disponible;
                     casillero.LlaveDisponible = true;
+
                     if (casillero.Llave != null)
                     {
                         casillero.Llave.Estado = EstadoLlave.Disponible;

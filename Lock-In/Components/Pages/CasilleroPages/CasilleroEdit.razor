@@ -95,7 +95,7 @@
     {
         var result = await casillerosService.Buscar(CasilleroId);
 
-        if (result.IsSuccess && result.Value is not null)
+        if (result.IsSuccess && result.Value != null)
         {
             Casillero = result.Value;
         }
@@ -118,38 +118,35 @@
 
         result.OnFailure(() => toastService.ShowError("Error al modificar el casillero."));
     }
+    private void SincronizarEstadoYLlave()
+    {
+        if (Casillero is null)
+            return;
+
+        if (Casillero.Estado == EstadoCasillero.Disponible)
+        {
+            Casillero.LlaveDisponible = true;
+            Casillero.MotivoInaccesibilidad = null;
+        }
+        else if (Casillero.Estado == EstadoCasillero.Ocupado)
+        {
+            Casillero.LlaveDisponible = false;
+            Casillero.MotivoInaccesibilidad = null;
+        }
+        else if (Casillero.Estado == EstadoCasillero.Inaccesible)
+        {
+            Casillero.LlaveDisponible = Casillero.MotivoInaccesibilidad != "Llave Pérdida";
+        }
+    }
 
     private void OnMotivoCambio()
     {
-        if (Casillero.MotivoInaccesibilidad == "Llave Pérdida")
-        {
-            Casillero.LlaveDisponible = false;
-        }
-        else
-        {
-            Casillero.LlaveDisponible = true;
-        }
+        SincronizarEstadoYLlave();
     }
 
     private void OnEstadoCambio()
     {
-        if(Casillero == null)
-            return;
-
-        if (Casillero.Estado.Equals(EstadoCasillero.Disponible))
-        {
-            Casillero.LlaveDisponible = true;
-            Casillero.MotivoInaccesibilidad = null;
-        }
-        else if (Casillero.Estado.Equals(EstadoCasillero.Ocupado))
-        {
-            Casillero.LlaveDisponible = false;
-            Casillero.MotivoInaccesibilidad = null;
-
-        }else if (Casillero.Estado.Equals(EstadoCasillero.Inaccesible))
-        {
-            Casillero.LlaveDisponible = false;
-        }
+        SincronizarEstadoYLlave();
     }
 
     private async Task Eliminar()
