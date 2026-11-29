@@ -349,14 +349,14 @@
                         </div>
                     </div>
 
+                    
                     <div class="mb-3">
                         <strong>Fecha de solicitud:</strong>
                         <div>
-                            @SolicitudSeleccionada.FechaSolicitud
-                            .ToLocalTime()
-                            .ToString("dd/MM/yyyy HH:mm")
+                            @(SolicitudSeleccionada.FechaSolicitud.ToLocalTime().ToString("dd/MM/yyyy HH:mm"))
                         </div>
                     </div>
+
 
                     <div class="mb-3">
                         <strong>Estado:</strong>

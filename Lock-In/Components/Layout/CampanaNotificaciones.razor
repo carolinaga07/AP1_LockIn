@@ -80,7 +80,7 @@
                             </div>
 
                             <small class="text-muted">
-                                @notificacion.Fecha.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                                @(notificacion.Fecha.ToLocalTime().ToString("dd/MM/yyyy HH:mm"))
                             </small>
 
                         </button>
@@ -106,12 +106,16 @@
             return;
 
         var estado = await AuthenticationStateTask;
-        usuarioId = estado.User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        if (!string.IsNullOrEmpty(usuarioId))
-            await CargarNotificaciones();
+        usuarioId = estado.User.FindFirstValue(
+            ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(usuarioId))
+            return;
 
         tiempoRealService.NotificacionCreada += RecibirNotificacion;
+
+        await CargarNotificaciones();
     }
 
     private async Task RecibirNotificacion(string destinatarioId)

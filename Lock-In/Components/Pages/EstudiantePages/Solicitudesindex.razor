@@ -245,8 +245,7 @@
                 <div class="mb-3">
                     <strong>Fecha de solicitud</strong>
                     <p class="mb-0">
-                        @solicitudDetalle.FechaSolicitud.ToLocalTime()
-                        .ToString("dd/MM/yyyy HH:mm")
+                        @(solicitudDetalle.FechaSolicitud.ToLocalTime().ToString("dd/MM/yyyy HH:mm"))
                     </p>
                 </div>
 
@@ -257,17 +256,17 @@
                     </div>
                 </div>
 
+               
                 @if (solicitudDetalle.FechaRespuesta.HasValue)
                 {
                     <div class="mb-3">
                         <strong>Fecha de respuesta</strong>
                         <p class="mb-0">
-                            @solicitudDetalle.FechaRespuesta.Value
-                            .ToLocalTime()
-                            .ToString("dd/MM/yyyy HH:mm")
+                            @(solicitudDetalle.FechaRespuesta.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm"))
                         </p>
                     </div>
                 }
+
 
                 @if (solicitudDetalle.Estado == EstadoSolicitud.Aprobada)
                 {
