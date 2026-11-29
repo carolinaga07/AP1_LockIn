@@ -1,85 +1,185 @@
-﻿@implements IDisposable
-@inject NavigationManager NavigationManager
+﻿@* ========================================= *@
+@* NAVMENU - LOCK-IN                         *@
+@* ========================================= *@
 
-<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="/">Lock-In</a>
+@* ========================================= *@
+@* ENCABEZADO - ROBOT + LOCK-IN              *@
+@* ========================================= *@
+
+<div class="top-row navbar">
+
+    <div class="container-fluid lock-sidebar-brand">
+
+        <a href="/Casilleros/Diagrama"
+           class="lock-brand-robot"
+           title="Ir al diagrama de casilleros">
+
+            <img src="/images/lockin-robot.png"
+                 alt="Robot Lock-In"
+                 class="lock-sidebar-robot" />
+
+        </a>
+
+        <a class="navbar-brand" href="/">
+            <span class="brand-lock">LOCK</span><span class="brand-in">-IN</span>
+        </a>
+
     </div>
+
 </div>
+
+
+@* ========================================= *@
+@* MENÚ RESPONSIVO                           *@
+@* ========================================= *@
 
 <input type="checkbox"
        title="Navigation menu"
+       aria-label="Abrir o cerrar menú de navegación"
        class="navbar-toggler" />
 
 <div class="nav-scrollable"
      onclick="(document.querySelector('.navbar-toggler') as HTMLInputElement)?.click()">
+
     <nav class="nav flex-column">
 
         @* ========================================= *@
-        @* INICIO - TODOS LOS ROLES                  *@
+        @* PRINCIPAL - TODOS LOS ROLES               *@
         @* ========================================= *@
 
         <AuthorizeView Roles="Administrador,Bibliotecario,Estudiante">
             <Authorized>
+
+                <div class="nav-section-title">
+                    PRINCIPAL
+                </div>
+
                 <div class="nav-item px-3">
+
                     <NavLink class="nav-link"
                              href="/"
                              Match="NavLinkMatch.All">
 
                         <img src="/Imagenes/icons8-school-locker.svg"
                              alt="Casilleros"
-                             class="nav-icon"
-                             style="width: 39px; height: 39px; margin-right: 10px;" />
+                             class="nav-icon" />
 
                         <span>Inicio - Casilleros</span>
+
                     </NavLink>
 
-                    
+                </div>
+
+            </Authorized>
+        </AuthorizeView>
+
+
+        @* ========================================= *@
+        @* ASIGNACIONES - ADMIN Y BIBLIOTECARIO      *@
+        @* ========================================= *@
+
+        <AuthorizeView Roles="Administrador,Bibliotecario">
+            <Authorized>
+
+                <div class="nav-item px-3">
+
                     <NavLink class="nav-link"
                              href="/Asignaciones/Index"
                              Match="NavLinkMatch.All">
 
                         <img src="/Imagenes/icons8-key.svg"
                              alt="Asignaciones"
-                             class="nav-icon"
-                             style="width: 39px; height: 39px; margin-right: 10px;" />
+                             class="nav-icon" />
 
                         <span>Asignaciones</span>
 
                     </NavLink>
+
                 </div>
+
             </Authorized>
         </AuthorizeView>
+
+
+        @* ========================================= *@
+        @* ESTUDIANTE - MIS SOLICITUDES              *@
+        @* ========================================= *@
 
         <AuthorizeView Roles="Estudiante">
             <Authorized>
+
+                <div class="nav-section-title">
+                    MIS TRÁMITES
+                </div>
+
                 <div class="nav-item px-3">
+
                     <NavLink class="nav-link"
                              href="/Estudiante/MisSolicitudes">
-                        <i class="bi bi-clipboard-check me-2"></i>
-                        Mis Solicitudes
+
+                        <i class="bi bi-clipboard-check nav-bi"></i>
+
+                        <span>Mis Solicitudes</span>
+
                     </NavLink>
+
                 </div>
+
             </Authorized>
         </AuthorizeView>
 
+
         @* ========================================= *@
-        @* ADMINISTRADOR                             *@
+        @* ADMINISTRADOR - USUARIOS                  *@
         @* ========================================= *@
 
         <AuthorizeView Roles="Administrador">
             <Authorized>
+
+                <div class="nav-section-title">
+                    ADMINISTRACIÓN
+                </div>
+
                 <div class="nav-item px-3">
+
                     <NavLink class="nav-link"
                              href="/administrador/usuarios">
 
-                        <span class="bi bi-people-fill me-2"></span>
-                        Gestión de Usuarios
+                        <i class="bi bi-people-fill nav-bi"></i>
+
+                        <span>Gestión de Usuarios</span>
 
                     </NavLink>
+
                 </div>
+
             </Authorized>
         </AuthorizeView>
+
+
+        @* ========================================= *@
+        @* ADMINISTRADOR - ÍNDICE DE CASILLEROS       *@
+        @* ========================================= *@
+
+        <AuthorizeView Roles="Administrador">
+            <Authorized>
+
+                <div class="nav-item px-3">
+
+                    <NavLink class="nav-link"
+                             href="/Casilleros/Index">
+
+                        <i class="bi bi-list-nested nav-bi"></i>
+
+                        <span>Index Casilleros</span>
+
+                    </NavLink>
+
+                </div>
+
+            </Authorized>
+        </AuthorizeView>
+
 
         @* ========================================= *@
         @* ADMINISTRADOR Y BIBLIOTECARIO             *@
@@ -88,130 +188,105 @@
         <AuthorizeView Roles="Administrador,Bibliotecario">
             <Authorized>
 
+                <div class="nav-section-title">
+                    GESTIÓN
+                </div>
+
                 <div class="nav-item px-3">
+
+                    @* GESTIÓN DE SOLICITUDES *@
+
                     <NavLink class="nav-link"
                              href="/Solicitudes">
 
-                        <span class="bi bi-clipboard-check-fill me-2"></span>
-                        Gestión de Solicitudes
+                        <i class="bi bi-clipboard-check-fill nav-bi"></i>
+
+                        <span>Gestión de Solicitudes</span>
 
                     </NavLink>
-                </div>
 
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link"
-                             href="/Casilleros/Index">
 
-                        <span class="bi bi-list-nested-nav-menu"
-                              aria-hidden="true"></span>
-                        Index Casilleros
+                    @* GESTIÓN DE INSPECCIONES *@
 
-                    </NavLink>
-                </div>
-
-                <div class="nav-item px-3">
                     <NavLink class="nav-link"
                              href="/Inspecciones">
 
-                        <span class="bi bi-clipboard-check-fill me-2"></span>
-                        Gestión de Inspecciones
+                        <i class="bi bi-clipboard-check-fill nav-bi"></i>
+
+                        <span>Gestión de Inspecciones</span>
 
                     </NavLink>
+
                 </div>
 
             </Authorized>
         </AuthorizeView>
 
-        @* ========================================= *@
-        @* PÁGINA DE PRUEBA DE AUTORIZACIÓN           *@
-        @* ========================================= *@
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link"
-                     href="auth"
-                     Match="NavLinkMatch.All">
-
-                <img src="/Imagenes/icons8-lock.svg"
-                     alt="Auth Required"
-                     class="nav-icon"
-                     style="width: 33px; height: 39px; margin-right: 10px;" />
-
-                <span>Auth Required</span>
-
-            </NavLink>
-        </div>
 
         @* ========================================= *@
-        @* CUENTA Y CIERRE DE SESIÓN                  *@
+        @* CUENTA DEL USUARIO                        *@
         @* ========================================= *@
 
         <AuthorizeView>
             <Authorized Context="authContext">
 
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link"
-                             href="Account/Manage">
+                <div class="nav-account-section">
 
-                        <img src="/Imagenes/icons8-identification-documents.svg"
-                             alt="Cuenta"
-                             class="nav-icon"
-                             style="width: 33px; height: 39px; margin-right: 10px;" />
+                    <div class="nav-section-title">
+                        MI CUENTA
+                    </div>
 
-                        <span>@authContext.User.Identity?.Name</span>
+                    <div class="nav-item px-3">
 
-                    </NavLink>
+                        <NavLink class="nav-link"
+                                 href="Account/Manage">
+
+                            <img src="/Imagenes/icons8-identification-documents.svg"
+                                 alt="Cuenta"
+                                 class="nav-icon nav-icon-account" />
+
+                            <span class="nav-account-name">
+                                @authContext.User.Identity?.Name
+                            </span>
+
+                        </NavLink>
+
+                    </div>
+
+
+                    @* ================================= *@
+                    @* CERRAR SESIÓN                    *@
+                    @* ================================= *@
+
+                    <div class="nav-item px-3">
+
+                        <form action="/Account/Logout"
+                              method="post"
+                              data-enhance="false">
+
+                            <AntiforgeryToken />
+
+                            <input type="hidden"
+                                   name="ReturnUrl"
+                                   value="/Account/Login" />
+
+                            <button type="submit"
+                                    class="nav-link nav-logout w-100 text-start">
+
+                                <i class="bi bi-box-arrow-right nav-bi"></i>
+
+                                <span>Cerrar sesión</span>
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
                 </div>
 
-                
-                
-                <div class="nav-item px-3">
-                    <form action="/Account/Logout"
-                          method="post"
-                          data-enhance="false">
-
-                        <AntiforgeryToken />
-
-                        <input type="hidden"
-                               name="ReturnUrl"
-                               value="/Account/Login" />
-
-                        <button type="submit"
-                                class="nav-link w-100 text-start">
-                            <i class="bi bi-box-arrow-right me-2"></i>
-                            Cerrar sesión
-                        </button>
-
-                    </form>
-                </div>
             </Authorized>
         </AuthorizeView>
 
     </nav>
 </div>
-
-@code {
-    private string? currentUrl;
-
-    protected override void OnInitialized()
-    {
-        currentUrl = NavigationManager
-            .ToBaseRelativePath(NavigationManager.Uri);
-
-        NavigationManager.LocationChanged += OnLocationChanged;
-    }
-
-    private void OnLocationChanged(
-        object? sender,
-        LocationChangedEventArgs e)
-    {
-        currentUrl = NavigationManager
-            .ToBaseRelativePath(e.Location);
-
-        StateHasChanged();
-    }
-
-    public void Dispose()
-    {
-        NavigationManager.LocationChanged -= OnLocationChanged;
-    }
-}

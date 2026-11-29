@@ -1,5 +1,9 @@
 @inherits LayoutComponentBase
 
+@* ========================================= *@
+@* NOTIFICACIONES TOAST                      *@
+@* ========================================= *@
+
 <Toasts class="p-3"
         AutoHide="true"
         StackLength="3"
@@ -7,36 +11,49 @@
 
 <div class="page">
 
+    @* ========================================= *@
+    @* MENÚ LATERAL                            *@
+    @* ========================================= *@
+
     <AuthorizeView>
         <Authorized>
+
             <div class="sidebar">
                 <NavMenu />
             </div>
+
         </Authorized>
     </AuthorizeView>
 
+
+    @* ========================================= *@
+    @* CONTENIDO PRINCIPAL                     *@
+    @* ========================================= *@
+
     <main>
+
+        @* ========================================= *@
+        @* BARRA SUPERIOR BLANCA                  *@
+        @* ========================================= *@
 
         <AuthorizeView>
             <Authorized>
+
                 <header class="lock-topbar">
-
-                    <a href="/Casilleros/Diagrama"
-                       class="d-flex align-items-center text-decoration-none">
-
-                        <img src="/images/lockin-robot.png"
-                             alt="Lock-In"
-                             class="lockin-header-logo" />
-
-                    </a>
 
                     <div class="lock-topbar-actions">
                         <CampanaNotificaciones />
                     </div>
 
                 </header>
+
             </Authorized>
         </AuthorizeView>
+
+
+        @* ========================================= *@
+        @* CONTENIDO DE LA PÁGINA                  *@
+        @* ========================================= *@
 
         <article class="content px-4">
             @Body
@@ -44,10 +61,4 @@
 
     </main>
 
-</div>
-
-<div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">🗙</span>
 </div>
