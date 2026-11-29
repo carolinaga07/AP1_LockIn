@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129025425_MantenimientosDetalle";
+    public override string LastMigrationId => "20261129030222_MantenimientosActualizacion";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -202,6 +202,52 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("InspeccionId");
 
                 b.ToTable("DetalleInspecciones");
+            });
+
+        modelBuilder.Entity("Lock_In.Core.Entities.DetalleMantenimientos", b =>
+            {
+                var detalleMantenimientoId = b.Property<int>("DetalleMantenimientoId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(detalleMantenimientoId);
+
+                b.Property<int>("CasilleroId")
+                    .HasColumnType("int");
+
+                b.Property<string>("DescripcionTrabajo")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<int?>("DetalleInspeccionId")
+                    .HasColumnType("int");
+
+                b.Property<int>("MantenimientoId")
+                    .HasColumnType("int");
+
+                b.Property<string>("Motivo")
+                    .HasMaxLength(300)
+                    .HasColumnType("nvarchar(300)");
+
+                b.Property<string>("Observaciones")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<bool?>("ReparacionExitosa")
+                    .HasColumnType("bit");
+
+                b.Property<int>("TipoMantenimiento")
+                    .HasColumnType("int");
+
+                b.HasKey("DetalleMantenimientoId");
+
+                b.HasIndex("CasilleroId");
+
+                b.HasIndex("DetalleInspeccionId");
+
+                b.HasIndex("MantenimientoId");
+
+                b.ToTable("DetalleMantenimientos");
             });
 
         modelBuilder.Entity("Lock_In.Core.Entities.Estudiantes", b =>
@@ -704,6 +750,32 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Inspeccion");
             });
 
+        modelBuilder.Entity("Lock_In.Core.Entities.DetalleMantenimientos", b =>
+            {
+                b.HasOne("Lock_In.Core.Entities.Casilleros", "Casillero")
+                    .WithMany()
+                    .HasForeignKey("CasilleroId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Lock_In.Core.Entities.DetalleInspecciones", "DetalleInspeccion")
+                    .WithMany()
+                    .HasForeignKey("DetalleInspeccionId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Lock_In.Core.Entities.Mantenimientos", "Mantenimiento")
+                    .WithMany("Detalles")
+                    .HasForeignKey("MantenimientoId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Casillero");
+
+                b.Navigation("DetalleInspeccion");
+
+                b.Navigation("Mantenimiento");
+            });
+
         modelBuilder.Entity("Lock_In.Core.Entities.Estudiantes", b =>
             {
                 b.HasOne("Lock_In.Core.Entities.ApplicationUser", "ApplicationUser")
@@ -759,7 +831,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Lock_In.Core.Entities.Casilleros", "Casillero")
                     .WithMany()
                     .HasForeignKey("CasilleroId")
-                    .OnDelete(DeleteBehavior.Restrict)
+                    .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
                 b.HasOne("Lock_In.Core.Entities.Inspecciones", "Inspeccion")
@@ -917,6 +989,11 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Lock_In.Core.Entities.Llaves", b =>
             {
                 b.Navigation("Asignaciones");
+            });
+
+        modelBuilder.Entity("Lock_In.Core.Entities.Mantenimientos", b =>
+            {
+                b.Navigation("Detalles");
             });
 
         modelBuilder.Entity("Lock_In.Core.Entities.Solicitudes", b =>
