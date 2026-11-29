@@ -821,3 +821,21 @@ a {
         .lock-table-scroll table tbody tr:hover td {
             background-color: #F4F7FC;
         }
+
+/* =========================================
+   COLOR INSTITUCIONAL UNIFICADO
+   ========================================= */
+
+:root {
+    --lock-red: #B13530;
+}
+
+/* Encabezados de tarjetas */
+.card-header {
+    background-color: var(--lock-red) !important;
+}
+
+/* Encabezado de filas de casilleros */
+.lock-fila-header {
+    background-color: var(--lock-red) !important;
+}
