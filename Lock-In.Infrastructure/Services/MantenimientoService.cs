@@ -3,10 +3,8 @@ using Lock_In.Core.Entities;
 using Lock_In.Core.Enums;
 using Lock_In.Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
 using System.Linq.Expressions;
-using System.Text;
+
 
 namespace Lock_In.Infrastructure.Services
 {
