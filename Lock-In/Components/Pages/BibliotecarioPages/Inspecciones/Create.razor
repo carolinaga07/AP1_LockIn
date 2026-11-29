@@ -22,9 +22,10 @@
         <div class="card-body p-4">
 
             <EditForm Model="inspeccion"
-                      OnValidSubmit="Guardar">
+                      OnSubmit="Guardar">
 
                 <DataAnnotationsValidator />
+                <ValidationSummary class="text-danger mb-3" />
                
 
                 <h6 class="fw-bold mb-3">
@@ -239,31 +240,26 @@
             "Casillero eliminado del detalle.");
     }
 
-    private async Task Guardar()
+   
+    private async Task Guardar(EditContext editContext)
     {
         if (guardando)
             return;
-
-        if (!inspeccion.Detalles.Any())
-        {
-            toastService.ShowError(
-                "Debe agregar al menos un casillero.");
-
-            return;
-        }
-
-        if (AuthenticationStateTask == null)
-        {
-            toastService.ShowError(
-                "No se pudo obtener la autenticación.");
-
-            return;
-        }
 
         guardando = true;
 
         try
         {
+            // 1. Verificar autenticación
+
+            if (AuthenticationStateTask == null)
+            {
+                toastService.ShowError(
+                    "No se pudo obtener la autenticación.");
+
+                return;
+            }
+
             var authState = await AuthenticationStateTask;
 
             var usuarioId = authState.User
@@ -272,12 +268,51 @@
             if (string.IsNullOrWhiteSpace(usuarioId))
             {
                 toastService.ShowError(
-                    "No se pudo identificar al administrador.");
+                    "No se pudo identificar al usuario responsable.");
 
                 return;
             }
 
+            // 2. Asignar responsable antes de validar
+
             inspeccion.ResponsableId = usuarioId;
+
+            // 3. Validar el formulario
+
+            if (!editContext.Validate())
+            {
+                toastService.ShowError(
+                    "Revise los campos obligatorios de la inspección.");
+
+                return;
+            }
+
+            // 4. Verificar detalles
+
+            if (inspeccion.Detalles == null ||
+                !inspeccion.Detalles.Any())
+            {
+                toastService.ShowError(
+                    "Debe agregar al menos un casillero.");
+
+                return;
+            }
+
+            // 5. Evitar casilleros duplicados
+
+            var duplicados = inspeccion.Detalles
+                .GroupBy(d => d.CasilleroId)
+                .Any(g => g.Count() > 1);
+
+            if (duplicados)
+            {
+                toastService.ShowError(
+                    "No puede agregar el mismo casillero dos veces.");
+
+                return;
+            }
+
+            // 6. Guardar mediante el servicio
 
             var resultado =
                 await inspeccionesService.Guardar(inspeccion);
@@ -292,11 +327,21 @@
             else
             {
                 toastService.ShowError(
-                    "No se pudo guardar la inspección.");
+                    "No se pudo guardar la inspección. " +
+                    "Revise los datos e intente nuevamente.");
             }
+        }
+        catch (DbUpdateException ex)
+        {
+            Console.Error.WriteLine(ex.ToString());
+
+            toastService.ShowError(
+                "Error de base de datos al guardar la inspección.");
         }
         catch (Exception ex)
         {
+            Console.Error.WriteLine(ex.ToString());
+
             toastService.ShowError(
                 $"Error al guardar: {ex.Message}");
         }
@@ -305,6 +350,7 @@
             guardando = false;
         }
     }
+
 
     private void Volver()
     {

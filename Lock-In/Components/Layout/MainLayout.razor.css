@@ -1,5 +1,26 @@
 
 /* =========================================
+   LOCK-IN - MAIN LAYOUT
+   ========================================= */
+
+/* =========================================
+   ESTRUCTURA GENERAL
+   ========================================= */
+
+.page {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1;
+    min-width: 0;
+    background-color: #103965;
+}
+
+/* =========================================
    SIDEBAR BLANCO
    ========================================= */
 
@@ -7,6 +28,7 @@
     background-color: #FFFFFF;
     background-image: none;
     border-right: 1px solid #DCE3EE;
+    flex-shrink: 0;
 }
 
 /* =========================================
@@ -38,6 +60,7 @@
 
 /* =========================================
    TOPBAR AZUL INSTITUCIONAL
+   ALTURA REDUCIDA A 60PX
    ========================================= */
 
 .lock-topbar {
@@ -45,61 +68,48 @@
     align-items: center;
     justify-content: flex-end;
     width: 100%;
-    min-height: 93px;
-    padding: 8px 24px;
+    height: 60px;
+    min-height: 60px;
+    padding: 0 20px;
     background-color: #103965;
     background-image: none;
     border-bottom: 1px solid #244D79;
 }
 
+
 /* =========================================
-   CAMPANA DE NOTIFICACIONES
+   CAMPANA DE NOTIFICACIONES - BLANCA
    ========================================= */
 
 .lock-topbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
     color: #FFFFFF;
 }
 
-/* ESTRUCTURA GENERAL */
+    .lock-topbar-actions ::deep i,
+    .lock-topbar-actions ::deep svg {
+        color: #FFFFFF !important;
+    }
 
-.page {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-}
+    .lock-topbar-actions ::deep svg {
+        stroke: #FFFFFF;
+    }
 
-main {
-    flex: 1;
+    .lock-topbar-actions ::deep .btn {
+        color: #FFFFFF !important;
+    }
+
+
+/* =========================================
+   CONTENIDO PRINCIPAL
+   ========================================= */
+
+.content {
     min-width: 0;
-    background-color: #103965;
 }
 
-/* MENÚ LATERAL BLANCO */
-
-.sidebar {
-    background-color: #FFFFFF;
-    background-image: none;
-    border-right: 1px solid #DCE3EE;
-    flex-shrink: 0;
-}
-
-/* BARRA SUPERIOR AZUL */
-
-.lock-topbar {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    min-height: 93px;
-    padding: 8px 24px;
-    background-color: #103965;
-    border-bottom: 1px solid #244D79;
-}
-
-/* ESCRITORIO */
+/* =========================================
+   ESCRITORIO
+   ========================================= */
 
 @media (min-width: 641px) {
 
@@ -120,11 +130,23 @@ main {
         flex: 1;
         min-width: 0;
     }
+
+    .lock-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
 }
 
-/* MÓVILES */
+/* =========================================
+   MÓVILES
+   ========================================= */
 
 @media (max-width: 640px) {
+
+    .page {
+        flex-direction: column;
+    }
 
     .sidebar {
         width: 100%;
@@ -133,7 +155,33 @@ main {
     }
 
     .lock-topbar {
-        min-height: 70px;
-        padding: 8px 12px;
+        height: 55px;
+        min-height: 55px;
+        padding: 0 12px;
     }
 }
+
+/* =========================================
+   MENSAJE DE ERROR DE BLAZOR
+   ========================================= */
+
+#blazor-error-ui {
+    color-scheme: light only;
+    background: lightyellow;
+    bottom: 0;
+    left: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
+    display: none;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+    #blazor-error-ui .dismiss {
+        cursor: pointer;
+        position: absolute;
+        right: 0.75rem;
+        top: 0.5rem;
+    }
