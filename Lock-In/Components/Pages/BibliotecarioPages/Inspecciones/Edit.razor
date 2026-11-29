@@ -137,13 +137,13 @@ else if (inspeccion != null)
 
                             @if (detalle.RequiereMantenimiento)
                             {
-                                <span class="badge bg-danger">
+                                <span class="badge-mantenimiento-si">
                                     Sí
                                 </span>
                             }
                             else
                             {
-                                <span class="badge bg-success">
+                                <span class="badge-mantenimiento-no">
                                     No
                                 </span>
                             }
@@ -192,9 +192,8 @@ else if (inspeccion != null)
                     {
                         <button type="button"
                                 class="btn btn-danger bi bi-trash"
-                                data-bs-toggle="modal"
-                                data-bs-target="#modalEliminar"
-                                disabled="@guardando">
+                                disabled="@guardando"
+                                @onclick="() => mostrarModalEliminar = true">
                             Eliminar
                         </button>
                     }
@@ -213,98 +212,65 @@ else if (inspeccion != null)
         </div>
     </EditForm>
 
-    <div class="modal fade"
-         id="modalEliminar"
-         tabindex="-1"
-         aria-labelledby="modalEliminarTitulo"
-         aria-hidden="true">
+    @if (mostrarModalEliminar)
+    {
+        <div class="modal fade show d-block"
+             tabindex="-1"
+             style="background-color: rgba(0, 0, 0, 0.5);">
 
-        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
 
-            <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirmar Eliminación</h5>
+                        <button type="button"
+                                class="btn-close"
+                                disabled="@eliminando"
+                                @onclick="() => mostrarModalEliminar = false">
+                        </button>
+                    </div>
 
-                <div class="modal-header">
+                    <div class="modal-body">
+                        <p>¿Está seguro de que desea eliminar esta inspección?</p>
+                        <p><strong>Inspección:</strong> @inspeccion.InspeccionId</p>
+                        <p><strong>Fecha:</strong> @inspeccion.Fecha.ToShortDateString()</p>
+                        <p><strong>Estado:</strong> @inspeccion.Estado</p>
+                        <p><strong>Casilleros:</strong> @inspeccion.Detalles.Count</p>
 
-                    <h5 class="modal-title"
-                        id="modalEliminarTitulo">
-                        Confirmar Eliminación
-                    </h5>
+                        <div class="alert alert-danger">
+                            Esta acción eliminará la inspección y todos sus detalles asociados.
+                            No se podrá deshacer.
+                        </div>
+                    </div>
 
-                    <button type="button"
-                            class="btn-close"
-                            data-bs-dismiss="modal">
-                    </button>
+                    <div class="modal-footer">
+                        <button type="button"
+                                class="btn btn-secondary"
+                                disabled="@eliminando"
+                                @onclick="() => mostrarModalEliminar = false">
+                            Cancelar
+                        </button>
 
-                </div>
-
-                <div class="modal-body">
-
-                    <p>
-                        ¿Está seguro de que desea eliminar
-                        esta inspección?
-                    </p>
-
-                    <p>
-                        <strong>Inspección:</strong>
-                        @inspeccion.InspeccionId
-                    </p>
-
-                    <p>
-                        <strong>Fecha:</strong>
-                        @inspeccion.Fecha.ToShortDateString()
-                    </p>
-
-                    <p>
-                        <strong>Estado:</strong>
-                        @inspeccion.Estado
-                    </p>
-
-                    <p>
-                        <strong>Casilleros:</strong>
-                        @inspeccion.Detalles.Count
-                    </p>
-
-                    <div class="alert alert-danger">
-                        Esta acción eliminará la inspección
-                        y todos sus detalles asociados.
-                        No se podrá deshacer.
+                        <button type="button"
+                                class="btn btn-danger"
+                                disabled="@eliminando"
+                                @onclick="Eliminar">
+                            @(eliminando ? "Eliminando..." : "Eliminar")
+                        </button>
                     </div>
 
                 </div>
-
-                <div class="modal-footer">
-
-                    <button type="button"
-                            class="btn btn-secondary"
-                            data-bs-dismiss="modal"
-                            disabled="@eliminando">
-                        Cancelar
-                    </button>
-
-                    <button type="button"
-                            class="btn btn-danger"
-                            disabled="@eliminando"
-                            @onclick="Eliminar">
-
-                        @(eliminando ? "Eliminando..." : "Eliminar")
-
-                    </button>
-
-                </div>
-
             </div>
-
         </div>
-    </div>
+    }
 }
 
 @code {
     [Parameter]
     public int InspeccionId { get; set; }
-
     private Inspecciones? inspeccion { get; set; } = new Inspecciones();
-
     private List<Casilleros> casilleros { get; set; } = new List<Casilleros>();
+    private bool mostrarModalEliminar = false;
 
     private bool cargando = true;
     private bool guardando = false;

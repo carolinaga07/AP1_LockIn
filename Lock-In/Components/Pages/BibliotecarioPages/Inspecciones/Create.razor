@@ -107,13 +107,13 @@
                         <TemplateColumn Title="Mantenimiento" Context="detalle">
                             @if (detalle.RequiereMantenimiento)
                             {
-                                <span class="badge bg-danger">
+                                <span class="badge-mantenimiento-si">
                                     Sí
                                 </span>
                             }
                             else
                             {
-                                <span class="badge bg-success">
+                                <span class="badge-mantenimiento-no">
                                     No
                                 </span>
                             }
@@ -124,9 +124,8 @@
                                         Context="detalle">
 
                             <button type="button"
-                                    class="btn btn-outline-danger btn-sm"
+                                    class="btn btn-outline-danger btn-sm bi bi-trash"
                                     @onclick="() => EliminarDetalle(detalle)">
-                                Eliminar
                             </button>
 
                         </TemplateColumn>

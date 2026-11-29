@@ -88,13 +88,10 @@
                             @context.Detalles.Count
                         </TemplateColumn>
 
-                        <TemplateColumn Title="Exitosos">
-                            @context.Detalles.Count(d => d.ReparacionExitosa == true)
+                        <TemplateColumn Title="Estado"
+                             SortBy="@(GridSort<Mantenimientos>.ByAscending(m => m.Estado))">
+                            @FormatearEstado(context.Estado)
                         </TemplateColumn>
-
-                        <PropertyColumn Property="@(m => m.Estado)"
-                                        Title="Estado"
-                                        Sortable="true" />
 
                         <TemplateColumn Title="Opciones">
                             <div class="d-flex justify-content-center gap-2">
@@ -321,4 +318,10 @@
     {
         mantenimientoSeleccionado = null;
     }
+
+    private static string FormatearEstado(EstadoMantenimiento estado) => estado switch
+    {
+        EstadoMantenimiento.EnProceso => "En Proceso",
+        _ => estado.ToString()
+    };
 }

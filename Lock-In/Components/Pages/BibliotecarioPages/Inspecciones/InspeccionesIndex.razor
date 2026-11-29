@@ -117,7 +117,7 @@
                             @if (context.Detalles.Any(d => d.RequiereMantenimiento))
                             {
                                 <a href="/Mantenimientos/Create?inspeccionId=@context.InspeccionId"
-                                    class="btn btn-outline-warning btn-sm"
+                                       class="btn btn-sm btn-mantenimiento-amarillo"
                                     title="Generar mantenimiento">
                                     <i class="bi bi-wrench"></i>
                                 </a>
@@ -187,9 +187,7 @@
                     <div class="col-md-3">
                         <strong>Fecha</strong>
                         <div>
-                            @inspeccionSeleccionada.Fecha
-                            .ToLocalTime()
-                            .ToString("dd/MM/yyyy")
+                            @inspeccionSeleccionada.Fecha.ToLocalTime().ToString("dd/MM/yyyy")
                         </div>
                     </div>
 
@@ -223,8 +221,8 @@
 
                         <TemplateColumn Title="Requiere mantenimiento">
                             <span class="badge @(context.RequiereMantenimiento
-                                  ? "bg-warning text-dark"
-                                  : "bg-success")">
+                                  ? "badge-mantenimiento-si"
+                                  : "badge-mantenimiento-no")">
                                 @(context.RequiereMantenimiento ? "Sí" : "No")
                             </span>
                         </TemplateColumn>

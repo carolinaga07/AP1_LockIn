@@ -1,4 +1,6 @@
-﻿
+﻿@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
+
 @inject NotificacionesTiempoRealService tiempoRealService
 @inject NotificacionesService notificacionesService
 @inject NavigationManager navigationManager
@@ -7,13 +9,19 @@
 
 @implements IDisposable
 
-<div class="position-relative">
+<div class="position-relative d-inline-flex align-items-center">
 
-    <button class="btn position-relative"
+    <button type="button"
+            class="btn position-relative d-inline-flex align-items-center text-decoration-none p-2"
             style="color: var(--lock-primary);"
+            aria-label="Notificaciones"
+            aria-expanded="@mostrar.ToString().ToLower()"
             @onclick="Alternar">
 
-        <i class="bi bi-bell-fill fs-5"></i>
+        <img src="/Imagenes/icons8-bell.svg"
+             alt="Notificaciones"
+             class="nav-icon"
+             style="width: 28px; height: 28px;" />
 
         @if (cantidadNoLeidas > 0)
         {
@@ -27,7 +35,7 @@
     @if (mostrar)
     {
         <div class="card shadow position-absolute end-0 mt-2"
-             style="width: 340px; max-width: 90vw; z-index: 1050;">
+             style="top: 100%; width: 340px; max-width: 90vw; z-index: 1050;">
 
             <div class="card-header d-flex justify-content-between align-items-center"
                  style="background-color: var(--lock-primary); color: white;">
@@ -106,7 +114,6 @@
         tiempoRealService.NotificacionCreada += RecibirNotificacion;
     }
 
-
     private async Task RecibirNotificacion(string destinatarioId)
     {
         if (usuarioId != destinatarioId)
@@ -118,7 +125,6 @@
             StateHasChanged();
         });
     }
-
 
     private async Task CargarNotificaciones()
     {
@@ -140,7 +146,6 @@
             await CargarNotificaciones();
     }
 
-    
     private async Task AbrirNotificacion(Notificaciones notificacion)
     {
         if (string.IsNullOrWhiteSpace(usuarioId))
@@ -163,8 +168,6 @@
 
         string? url = notificacion.Url;
 
-        // Compatibilidad con notificaciones administrativas
-        // de solicitudes creadas sin URL.
         if (string.IsNullOrWhiteSpace(url) &&
             notificacion.SolicitudId.HasValue &&
             (notificacion.Titulo == "Nueva solicitud de casillero" ||
@@ -173,7 +176,6 @@
             url = $"/Solicitudes?solicitudId={notificacion.SolicitudId.Value}";
         }
 
-        // Compatibilidad con la ruta administrativa antigua.
         if (url == "/Solicitudes/Index" &&
             notificacion.SolicitudId.HasValue)
         {
@@ -185,7 +187,6 @@
 
         url = url.Trim();
 
-        // Evitar redirecciones externas o rutas inválidas.
         if (!url.StartsWith("/") ||
             url.StartsWith("//") ||
             url.Contains('\\') ||
