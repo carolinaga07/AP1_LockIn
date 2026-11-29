@@ -92,127 +92,153 @@ namespace Lock_In.Infrastructure.Services
 
             await using var transaccion = await contexto.Database.BeginTransactionAsync();
 
-            if (mantenimiento.MantenimientoId == 0)
+            try
             {
-                mantenimiento.FechaRegistro = mantenimiento.FechaRegistro == default
-                    ? DateTime.UtcNow
-                    : mantenimiento.FechaRegistro;
+                ICollection<DetalleMantenimientos> detallesGuardados;
+                EstadoMantenimiento estadoActual;
 
-                if (mantenimiento.Estado == EstadoMantenimiento.EnProceso && !mantenimiento.FechaInicio.HasValue)
+                if (mantenimiento.MantenimientoId == 0)
                 {
-                    mantenimiento.FechaInicio = DateTime.UtcNow;
+                    mantenimiento.FechaRegistro = mantenimiento.FechaRegistro == default
+                        ? DateTime.UtcNow
+                        : mantenimiento.FechaRegistro;
+
+                    if (mantenimiento.Estado == EstadoMantenimiento.EnProceso && !mantenimiento.FechaInicio.HasValue)
+                    {
+                        mantenimiento.FechaInicio = DateTime.UtcNow;
+                    }
+
+                    if (mantenimiento.Estado == EstadoMantenimiento.Finalizado)
+                    {
+                        mantenimiento.FechaFinalizacion ??= DateTime.UtcNow;
+                    }
+
+                    mantenimiento.ReparacionExitosa = reparacionExitosaCabecera;
+
+                    foreach (var detalle in mantenimiento.Detalles)
+                    {
+                        detalle.Motivo = detalle.Motivo?.Trim();
+                        detalle.DescripcionTrabajo = detalle.DescripcionTrabajo?.Trim();
+                        detalle.Observaciones = detalle.Observaciones?.Trim();
+                    }
+
+                    contexto.Mantenimientos.Add(mantenimiento);
+                    var guardado = await contexto.SaveChangesAsync();
+
+                    if (guardado <= 0)
+                    {
+                        await transaccion.RollbackAsync();
+                        return Result.Failure(new Error(
+                            "Error al guardar",
+                            "No se pudo registrar el mantenimiento."));
+                    }
+
+                    detallesGuardados = mantenimiento.Detalles;
+                    estadoActual = mantenimiento.Estado;
+                }
+                else
+                {
+                    var existente = await contexto.Mantenimientos
+                        .Include(m => m.Detalles)
+                        .FirstOrDefaultAsync(m => m.MantenimientoId == mantenimiento.MantenimientoId);
+
+                    if (existente == null)
+                    {
+                        await transaccion.RollbackAsync();
+                        return Result.Failure(new Error(
+                            "Mantenimiento no encontrado",
+                            "El mantenimiento indicado no existe."));
+                    }
+
+                    if (existente.Estado == EstadoMantenimiento.Finalizado)
+                    {
+                        await transaccion.RollbackAsync();
+                        return Result.Failure(new Error(
+                            "Mantenimiento finalizado",
+                            "No se puede modificar un mantenimiento ya finalizado."));
+                    }
+
+                    existente.InspeccionId = mantenimiento.InspeccionId;
+                    existente.UsuarioId = mantenimiento.UsuarioId;
+                    existente.Observaciones = mantenimiento.Observaciones?.Trim();
+
+                    if (existente.Estado == EstadoMantenimiento.Pendiente &&
+                        mantenimiento.Estado == EstadoMantenimiento.EnProceso &&
+                        !existente.FechaInicio.HasValue)
+                    {
+                        existente.FechaInicio = mantenimiento.FechaInicio ?? DateTime.UtcNow;
+                    }
+
+                    existente.Estado = mantenimiento.Estado;
+                    existente.ReparacionExitosa = reparacionExitosaCabecera;
+
+                    if (existente.Estado == EstadoMantenimiento.Finalizado)
+                    {
+                        existente.FechaFinalizacion = mantenimiento.FechaFinalizacion ?? DateTime.UtcNow;
+                    }
+
+                    contexto.DetalleMantenimientos.RemoveRange(existente.Detalles);
+
+                    existente.Detalles = mantenimiento.Detalles
+                        .Select(d => new DetalleMantenimientos
+                        {
+                            CasilleroId = d.CasilleroId,
+                            DetalleInspeccionId = d.DetalleInspeccionId,
+                            TipoMantenimiento = d.TipoMantenimiento,
+                            Motivo = d.Motivo?.Trim(),
+                            DescripcionTrabajo = d.DescripcionTrabajo?.Trim(),
+                            Observaciones = d.Observaciones?.Trim(),
+                            ReparacionExitosa = d.ReparacionExitosa
+                        })
+                        .ToList();
+
+                    await contexto.SaveChangesAsync();
+
+                    detallesGuardados = existente.Detalles;
+                    estadoActual = existente.Estado;
                 }
 
-                if (mantenimiento.Estado == EstadoMantenimiento.Finalizado)
+                if (estadoActual == EstadoMantenimiento.Finalizado)
                 {
-                    mantenimiento.FechaFinalizacion ??= DateTime.UtcNow;
-                }
+                    var resultadoMantenimiento = await MarcarCasillerosEnMantenimiento(contexto, detallesGuardados);
+                    if (!resultadoMantenimiento.IsSuccess)
+                    {
+                        await transaccion.RollbackAsync();
+                        return resultadoMantenimiento;
+                    }
 
-                mantenimiento.ReparacionExitosa = reparacionExitosaCabecera;
-
-                foreach (var detalle in mantenimiento.Detalles)
-                {
-                    detalle.Motivo = detalle.Motivo?.Trim();
-                    detalle.DescripcionTrabajo = detalle.DescripcionTrabajo?.Trim();
-                    detalle.Observaciones = detalle.Observaciones?.Trim();
-                }
-
-                contexto.Mantenimientos.Add(mantenimiento);
-                var guardado = await contexto.SaveChangesAsync();
-
-                if (guardado <= 0)
-                {
-                    await transaccion.RollbackAsync();
-                    return Result.Failure(new Error(
-                        "Error al guardar",
-                        "No se pudo registrar el mantenimiento."));
-                }
-
-                if (mantenimiento.Estado == EstadoMantenimiento.Finalizado)
-                {
-                    var resultadoRehab = await RehabilitarCasillerosExitosos(contexto, mantenimiento.Detalles);
+                    var resultadoRehab = await RehabilitarCasillerosExitosos(contexto, detallesGuardados);
                     if (!resultadoRehab.IsSuccess)
                     {
                         await transaccion.RollbackAsync();
                         return resultadoRehab;
                     }
                 }
+                else
+                {
+                    var resultadoMantenimiento = await MarcarCasillerosEnMantenimiento(contexto, detallesGuardados);
+                    if (!resultadoMantenimiento.IsSuccess)
+                    {
+                        await transaccion.RollbackAsync();
+                        return resultadoMantenimiento;
+                    }
+                }
 
                 await transaccion.CommitAsync();
                 return Result.Success();
             }
-
-            var existente = await contexto.Mantenimientos
-                .Include(m => m.Detalles)
-                .FirstOrDefaultAsync(m => m.MantenimientoId == mantenimiento.MantenimientoId);
-
-            if (existente == null)
+            catch (Exception ex)
             {
+                await transaccion.RollbackAsync();
                 return Result.Failure(new Error(
-                    "Mantenimiento no encontrado",
-                    "El mantenimiento indicado no existe."));
+                    "Error al guardar",
+                    $"Ocurrió un error al guardar el mantenimiento: {ex.Message}"));
             }
-
-            if (existente.Estado == EstadoMantenimiento.Finalizado)
-            {
-                return Result.Failure(new Error(
-                    "Mantenimiento finalizado",
-                    "No se puede modificar un mantenimiento ya finalizado."));
-            }
-
-            existente.InspeccionId = mantenimiento.InspeccionId;
-            existente.UsuarioId = mantenimiento.UsuarioId;
-            existente.Observaciones = mantenimiento.Observaciones?.Trim();
-
-            if (existente.Estado == EstadoMantenimiento.Pendiente &&
-                mantenimiento.Estado == EstadoMantenimiento.EnProceso &&
-                !existente.FechaInicio.HasValue)
-            {
-                existente.FechaInicio = mantenimiento.FechaInicio ?? DateTime.UtcNow;
-            }
-
-            existente.Estado = mantenimiento.Estado;
-            existente.ReparacionExitosa = reparacionExitosaCabecera;
-
-            if (existente.Estado == EstadoMantenimiento.Finalizado)
-            {
-                existente.FechaFinalizacion = mantenimiento.FechaFinalizacion ?? DateTime.UtcNow;
-            }
-
-            contexto.DetalleMantenimientos.RemoveRange(existente.Detalles);
-
-            existente.Detalles = mantenimiento.Detalles
-                .Select(d => new DetalleMantenimientos
-                {
-                    CasilleroId = d.CasilleroId,
-                    DetalleInspeccionId = d.DetalleInspeccionId,
-                    TipoMantenimiento = d.TipoMantenimiento,
-                    Motivo = d.Motivo?.Trim(),
-                    DescripcionTrabajo = d.DescripcionTrabajo?.Trim(),
-                    Observaciones = d.Observaciones?.Trim(),
-                    ReparacionExitosa = d.ReparacionExitosa
-                })
-                .ToList();
-
-            await contexto.SaveChangesAsync();
-
-            if (existente.Estado == EstadoMantenimiento.Finalizado)
-            {
-                var resultadoRehab = await RehabilitarCasillerosExitosos(contexto, existente.Detalles);
-                if (!resultadoRehab.IsSuccess)
-                {
-                    await transaccion.RollbackAsync();
-                    return resultadoRehab;
-                }
-            }
-
-            await transaccion.CommitAsync();
-            return Result.Success();
         }
 
         private static async Task<Result> RehabilitarCasillerosExitosos(
-            Contexto contexto,
-            IEnumerable<DetalleMantenimientos> detalles)
+         Contexto contexto,
+         IEnumerable<DetalleMantenimientos> detalles)
         {
             var exitosos = detalles.Where(d => d.ReparacionExitosa == true).ToList();
 
@@ -238,7 +264,10 @@ namespace Lock_In.Infrastructure.Services
                 bool tieneAsignacionActiva = casillero.Asignaciones
                     .Any(a => a.Estado == EstadoAsignacion.Activa);
 
-                if (!tieneAsignacionActiva)
+                bool tieneAsignacionPendienteEntrega = casillero.Asignaciones
+                    .Any(a => a.Estado == EstadoAsignacion.PendienteEntrega);
+
+                if (!tieneAsignacionActiva && !tieneAsignacionPendienteEntrega)
                 {
                     casillero.Estado = EstadoCasillero.Disponible;
                     casillero.LlaveDisponible = true;
@@ -252,6 +281,13 @@ namespace Lock_In.Infrastructure.Services
                 else
                 {
                     casillero.Estado = EstadoCasillero.Ocupado;
+                    casillero.LlaveDisponible = !tieneAsignacionActiva;
+
+                    if (!tieneAsignacionActiva && casillero.Llave != null)
+                    {
+                        casillero.Llave.Estado = EstadoLlave.Disponible;
+                        casillero.Llave.Activa = true;
+                    }
                 }
 
                 casillero.MotivoInaccesibilidad = null;
@@ -319,6 +355,48 @@ namespace Lock_In.Infrastructure.Services
             contexto.Mantenimientos.Remove(mantenimiento);
             await contexto.SaveChangesAsync();
 
+            return Result.Success();
+        }
+
+        private static async Task<Result> MarcarCasillerosEnMantenimiento(
+            Contexto contexto,
+            IEnumerable<DetalleMantenimientos> detalles)
+        {
+            foreach (var detalle in detalles)
+            {
+                var casillero = await contexto.Casilleros
+                    .Include(c => c.Llave)
+                    .Include(c => c.Asignaciones)
+                    .FirstOrDefaultAsync(c => c.CasilleroId == detalle.CasilleroId);
+
+                if (casillero == null)
+                {
+                    return Result.Failure(new Error(
+                        "Casillero no encontrado",
+                        $"El casillero con ID {detalle.CasilleroId} no existe."));
+                }
+
+                bool tieneAsignacionActiva = casillero.Asignaciones
+                    .Any(a => a.Estado == EstadoAsignacion.Activa);
+
+                casillero.Estado = EstadoCasillero.Inaccesible;
+                casillero.LlaveDisponible = false;
+
+                if (string.IsNullOrWhiteSpace(casillero.MotivoInaccesibilidad))
+                {
+                    casillero.MotivoInaccesibilidad = "Mantenimiento";
+                }
+
+                if (!tieneAsignacionActiva &&
+                    casillero.Llave != null &&
+                    detalle.TipoMantenimiento == TipoMantenimiento.Llave)
+                {
+                    casillero.Llave.Estado = EstadoLlave.Deteriorada;
+                    casillero.Llave.Activa = false;
+                }
+            }
+
+            await contexto.SaveChangesAsync();
             return Result.Success();
         }
     }
