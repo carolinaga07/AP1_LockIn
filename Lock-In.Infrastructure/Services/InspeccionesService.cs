@@ -70,40 +70,64 @@ public class InspeccionesService(
                 "El usuario responsable no existe."));
         }
 
-        var guardado = inspeccion.InspeccionId == 0
-            ? await Insertar(contexto, inspeccion)
-            : await Modificar(contexto, inspeccion);
+        await using var transaccion = await contexto.Database.BeginTransactionAsync();
 
-        return guardado
-            ? Result.Success()
-            : Result.Failure(new Error(
+        try
+        {
+            var guardado = inspeccion.InspeccionId == 0
+                ? await Insertar(contexto, inspeccion)
+                : await Modificar(contexto, inspeccion);
+
+            if (!guardado)
+            {
+                await transaccion.RollbackAsync();
+                return Result.Failure(new Error(
+                    "Error al guardar",
+                    "No se pudo guardar la inspección."));
+            }
+
+            var resultadoEstados = await MarcarCasillerosInaccesibles(contexto, inspeccion.Detalles);
+            if (!resultadoEstados.IsSuccess)
+            {
+                await transaccion.RollbackAsync();
+                return resultadoEstados;
+            }
+
+            await transaccion.CommitAsync();
+            return Result.Success();
+        }
+        catch (Exception ex)
+        {
+            await transaccion.RollbackAsync();
+            return Result.Failure(new Error(
                 "Error al guardar",
-                "No se pudo guardar la inspección."));
+                $"Ocurrió un error al guardar la inspección: {ex.Message}"));
+        }
     }
 
     private static async Task<bool> Insertar(
-        Contexto contexto,
-        Inspecciones inspeccion)
+    Contexto contexto,
+    Inspecciones inspeccion)
     {
         contexto.Inspecciones.Add(inspeccion);
-        return await contexto.SaveChangesAsync() > 0;
+        await contexto.SaveChangesAsync();
+        return inspeccion.InspeccionId > 0;
     }
 
     private static async Task<bool> Modificar(
-        Contexto contexto,
-        Inspecciones inspeccion)
+    Contexto contexto,
+    Inspecciones inspeccion)
     {
         var existente = await contexto.Inspecciones
             .Include(i => i.Detalles)
-            .FirstOrDefaultAsync(
-                i => i.InspeccionId == inspeccion.InspeccionId);
+            .FirstOrDefaultAsync(i => i.InspeccionId == inspeccion.InspeccionId);
 
         if (existente == null)
             return false;
 
         existente.Fecha = inspeccion.Fecha;
         existente.ResponsableId = inspeccion.ResponsableId;
-        existente.Observaciones = inspeccion.Observaciones;
+        existente.Observaciones = inspeccion.Observaciones?.Trim();
         existente.Estado = inspeccion.Estado;
 
         contexto.DetalleInspecciones.RemoveRange(existente.Detalles);
@@ -113,7 +137,7 @@ public class InspeccionesService(
             {
                 CasilleroId = d.CasilleroId,
                 Condicion = d.Condicion,
-                Observaciones = d.Observaciones,
+                Observaciones = d.Observaciones?.Trim(),
                 RequiereMantenimiento = d.RequiereMantenimiento
             })
             .ToList();
@@ -184,6 +208,51 @@ public class InspeccionesService(
 
         await contexto.SaveChangesAsync();
 
+        return Result.Success();
+    }
+    private static async Task<Result> MarcarCasillerosInaccesibles(
+    Contexto contexto,
+    IEnumerable<DetalleInspecciones> detalles)
+    {
+        var idsConFalla = detalles
+            .Where(d => d.RequiereMantenimiento)
+            .Select(d => d.CasilleroId)
+            .Distinct()
+            .ToList();
+
+        if (!idsConFalla.Any())
+        {
+            return Result.Success();
+        }
+
+        var casilleros = await contexto.Casilleros
+            .Include(c => c.Llave)
+            .Include(c => c.Asignaciones)
+            .Where(c => idsConFalla.Contains(c.CasilleroId))
+            .ToListAsync();
+
+        foreach (var casillero in casilleros)
+        {
+            bool tieneAsignacionActiva = casillero.Asignaciones
+                .Any(a => a.Estado == EstadoAsignacion.Activa);
+
+            casillero.Estado = EstadoCasillero.Inaccesible;
+            casillero.LlaveDisponible = false;
+
+            if (string.IsNullOrWhiteSpace(casillero.MotivoInaccesibilidad))
+            {
+                casillero.MotivoInaccesibilidad = "Mantenimiento";
+            }
+
+            // Si no hay llave entregada en una asignación activa, marcar llave como deteriorada/inactiva
+            if (!tieneAsignacionActiva && casillero.Llave != null)
+            {
+                casillero.Llave.Estado = EstadoLlave.Deteriorada;
+                casillero.Llave.Activa = false;
+            }
+        }
+
+        await contexto.SaveChangesAsync();
         return Result.Success();
     }
 
