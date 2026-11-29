@@ -1,6 +1,7 @@
 ﻿@page "/Asignaciones/Index"
 @inject AsignacionesService asignacionesService
 @inject ToastService toastService
+@rendermode InteractiveServer
 
 <PageTitle>Index de Asignaciones</PageTitle>
 
@@ -79,22 +80,24 @@
                             {
                                 <button type="button"
                                         class="btn btn-outline-primary btn-sm"
-                                        title="Entregar casillero"
+                                        title="Entregar llave"
                                         @onclick="() => Entregar(context.AsignacionId)">
-                                    <i class="bi bi-key"></i>
+                                        <i class="bi bi-key me-1"></i>
+                                        <span>Entregar Llave</span>
                                 </button>
                             }
-                            else if (context.Estado == EstadoAsignacion.Activa)
-                            {
-                                <button type="button"
-                                        class="btn btn-outline-warning btn-sm"
-                                        title="Finalizar asignación"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#modalFinalizar"
-                                        @onclick="() => SeleccionarAsignacion(context)">
-                                    <i class="bi bi-check-circle"></i>
-                                </button>
-                            }
+                                else if (context.Estado == EstadoAsignacion.Activa)
+                                {
+                                    <button type="button"
+                                            class="btn btn-mantenimiento-amarillo btn-sm"
+                                            title="Finalizar asignación"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalFinalizar"
+                                            @onclick="() => SeleccionarAsignacion(context)">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        <span>Finalizar Asignaci&oacute;n</span>
+                                    </button>
+                                }
                             else
                             {
                                 <span class="text-muted">Sin acciones</span>
@@ -190,20 +193,27 @@
     {
         var result = await asignacionesService.EntregarLlave(asignacionId);
 
-        result.OnSuccess(async () =>
+        if (result.IsSuccess)
         {
             toastService.ShowSuccess("¡Llave entregada exitosamente!");
-            var lista = await asignacionesService.GetList(a => a.AsignacionId > 0);
-            itemsQueryable = lista.Value.AsQueryable();
-        });
-
-        result.OnFailure(() => toastService.ShowError("No se ha podido entregar la llave."));
+            await CargarAsignaciones();
+        }
+        else
+        {
+            toastService.ShowError("No se ha podido entregar la llave.");
+        }
     }
 
     private void SeleccionarAsignacion(Asignaciones item)
     {
         asignacionActual = item;
         estadoLlave = EstadoLlave.Disponible;
+    }
+    private async Task CargarAsignaciones()
+    {
+        var result = await asignacionesService.GetList(a => a.AsignacionId > 0);
+        itemsQueryable = (result.Value ?? Enumerable.Empty<Asignaciones>()).AsQueryable();
+        StateHasChanged();
     }
 
     private async Task Finalizar()
@@ -215,7 +225,7 @@
 
         var result = await asignacionesService.FinalizarAsignacion(id, estadoLlave);
 
-        result.OnSuccess(async () =>
+        if (result.IsSuccess)
         {
             toastService.ShowSuccess("¡Asignación finalizada exitosamente!");
 
@@ -227,10 +237,11 @@
             }
 
             asignacionActual = null;
-            var lista = await asignacionesService.GetList(a => a.AsignacionId > 0);
-            itemsQueryable = lista.Value.AsQueryable();
-        });
-
-        result.OnFailure(() => toastService.ShowError("No se ha podido finalizar la asignación."));
+            await CargarAsignaciones();
+        }
+        else
+        {
+            toastService.ShowError("No se ha podido finalizar la asignación.");
+        }
     }
 }
