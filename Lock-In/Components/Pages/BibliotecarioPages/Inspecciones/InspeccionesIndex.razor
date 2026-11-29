@@ -113,6 +113,16 @@
                                     @onclick="() => VerDetalles(context)">
                                 <i class="bi bi-eye"></i>
                             </button>
+
+                            @if (context.Detalles.Any(d => d.RequiereMantenimiento))
+                            {
+                                <a href="/Mantenimientos/Create?inspeccionId=@context.InspeccionId"
+                                    class="btn btn-outline-warning btn-sm"
+                                    title="Generar mantenimiento">
+                                    <i class="bi bi-wrench"></i>
+                                </a>
+                            }
+
                         </div>
                     </TemplateColumn>
 
