@@ -34,7 +34,11 @@
 
                 <strong>Notificaciones</strong>
 
-                <button class="btn btn-sm btn-light"
+                <button type="button"
+                        class="btn btn-sm btn-light"
+                        style="color: #000000 !important;
+                    background-color: #ffffff;
+                    font-weight: 600;"
                         @onclick="MarcarTodas">
                     Marcar todas
                 </button>
@@ -136,25 +140,61 @@
             await CargarNotificaciones();
     }
 
+    
     private async Task AbrirNotificacion(Notificaciones notificacion)
     {
-        if (string.IsNullOrEmpty(usuarioId))
+        if (string.IsNullOrWhiteSpace(usuarioId))
             return;
 
-        await notificacionesService.MarcarComoLeida(
-            notificacion.NotificacionId, usuarioId);
+        if (!notificacion.Leida)
+        {
+            var resultado = await notificacionesService.MarcarComoLeida(
+                notificacion.NotificacionId,
+                usuarioId);
 
-        await CargarNotificaciones();
+            if (resultado.IsSuccess)
+            {
+                notificacion.Leida = true;
+                cantidadNoLeidas = Math.Max(0, cantidadNoLeidas - 1);
+            }
+        }
 
         mostrar = false;
 
-        if (!string.IsNullOrWhiteSpace(notificacion.Url) &&
-            notificacion.Url.StartsWith("/") &&
-            !notificacion.Url.StartsWith("//") &&
-            !notificacion.Url.Contains('\\'))
+        string? url = notificacion.Url;
+
+        // Compatibilidad con notificaciones administrativas
+        // de solicitudes creadas sin URL.
+        if (string.IsNullOrWhiteSpace(url) &&
+            notificacion.SolicitudId.HasValue &&
+            (notificacion.Titulo == "Nueva solicitud de casillero" ||
+             notificacion.Titulo == "Solicitud cancelada"))
         {
-            navigationManager.NavigateTo(notificacion.Url);
+            url = $"/Solicitudes?solicitudId={notificacion.SolicitudId.Value}";
         }
+
+        // Compatibilidad con la ruta administrativa antigua.
+        if (url == "/Solicitudes/Index" &&
+            notificacion.SolicitudId.HasValue)
+        {
+            url = $"/Solicitudes?solicitudId={notificacion.SolicitudId.Value}";
+        }
+
+        if (string.IsNullOrWhiteSpace(url))
+            return;
+
+        url = url.Trim();
+
+        // Evitar redirecciones externas o rutas inválidas.
+        if (!url.StartsWith("/") ||
+            url.StartsWith("//") ||
+            url.Contains('\\') ||
+            url.Any(char.IsControl))
+        {
+            return;
+        }
+
+        navigationManager.NavigateTo(url);
     }
 
     private async Task MarcarTodas()

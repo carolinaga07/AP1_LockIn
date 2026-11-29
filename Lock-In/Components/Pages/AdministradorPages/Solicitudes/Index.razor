@@ -296,6 +296,89 @@
     </div>
 </div>
 
+@* Modal de detalle de solicitud *@
+
+<div class="modal fade"
+     id="modalDetalleSolicitud"
+     tabindex="-1"
+     aria-labelledby="tituloDetalleSolicitud"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header"
+                 style="background-color: var(--lock-primary); color: white;">
+
+                <h5 class="modal-title"
+                    id="tituloDetalleSolicitud">
+                    <i class="bi bi-file-earmark-text me-2"></i>
+                    Detalle de Solicitud
+                </h5>
+
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"
+                        aria-label="Cerrar">
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                @if (SolicitudSeleccionada is not null)
+                {
+                    <div class="mb-3">
+                        <strong>Número de solicitud:</strong>
+                        <div>
+                            #@SolicitudSeleccionada.SolicitudId
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <strong>Matrícula:</strong>
+                        <div>
+                            @SolicitudSeleccionada.Estudiante?.Matricula
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <strong>Casillero solicitado:</strong>
+                        <div>
+                            Fila @SolicitudSeleccionada.Casillero?.Fila -
+                            N° @SolicitudSeleccionada.Casillero?.Numero
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <strong>Fecha de solicitud:</strong>
+                        <div>
+                            @SolicitudSeleccionada.FechaSolicitud
+                            .ToLocalTime()
+                            .ToString("dd/MM/yyyy HH:mm")
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <strong>Estado:</strong>
+                        <div class="mt-1">
+                            <EstadoBadge Estado="@SolicitudSeleccionada.Estado" />
+                        </div>
+                    </div>
+                }
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Cerrar
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
 @code {
     public string Filtro { get; set; } = string.Empty;
     public string ValorFiltro { get; set; } = string.Empty;
@@ -307,6 +390,12 @@
     private string? usuarioId;
     private string? errorModal;
     private bool procesando;
+
+    [SupplyParameterFromQuery(Name = "solicitudId")]
+    public int? SolicitudIdNotificacion { get; set; }
+
+    private int? ultimaSolicitudProcesada;
+    private bool abrirDetallePendiente;
 
     protected override async Task OnInitializedAsync()
     {
@@ -524,6 +613,65 @@
         finally
         {
             procesando = false;
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!SolicitudIdNotificacion.HasValue)
+        {
+            ultimaSolicitudProcesada = null;
+            abrirDetallePendiente = false;
+            return;
+        }
+
+        if (ultimaSolicitudProcesada == SolicitudIdNotificacion)
+            return;
+
+        ultimaSolicitudProcesada = SolicitudIdNotificacion;
+
+        var resultado = await solicitudesService.Buscar(
+            SolicitudIdNotificacion.Value);
+
+        resultado.OnSuccess(solicitud =>
+        {
+            if (solicitud is null)
+            {
+                toastService.ShowError(
+                    "La solicitud no existe o ya no está disponible.");
+                return;
+            }
+
+            SolicitudSeleccionada = solicitud;
+            abrirDetallePendiente = true;
+        });
+
+        resultado.OnFailure(() =>
+            toastService.ShowError(
+                "No se pudo cargar la solicitud."));
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!abrirDetallePendiente)
+            return;
+
+        abrirDetallePendiente = false;
+
+        try
+        {
+            await JS.InvokeVoidAsync(
+                "abrirModalBootstrap",
+                "modalDetalleSolicitud");
+        }
+        catch (JSException)
+        {
+            toastService.ShowError(
+                "No se pudo abrir el detalle de la solicitud.");
+        }
+        catch (JSDisconnectedException)
+        {
+            // La conexión de Blazor se interrumpió.
         }
     }
 }

@@ -77,9 +77,12 @@ public class SolicitudesService(
             .ToListAsync();
 
         // Crear una notificación para cada destinatario
+
+        var notificacionesNuevas = new List<Notificaciones>();
+
         foreach (var usuarioId in destinatarios)
         {
-            contexto.Notificaciones.Add(new Notificaciones
+            var notificacion = new Notificaciones
             {
                 UsuarioId = usuarioId,
                 Titulo = "Nueva solicitud de casillero",
@@ -87,19 +90,32 @@ public class SolicitudesService(
                 Fecha = DateTime.UtcNow,
                 Leida = false,
                 Solicitud = nuevaSolicitud
-            });
+            };
+
+            contexto.Notificaciones.Add(notificacion);
+            notificacionesNuevas.Add(notificacion);
         }
 
-        // Guardar solicitud y notificaciones juntas
-
+        // Primera operación: guardar solicitud y notificaciones.
         var guardado = await contexto.SaveChangesAsync();
 
         if (guardado <= 0)
         {
             return Result.Failure(
-                new Error("ERROR_GUARDADO",
+                new Error(
+                    "ERROR_GUARDADO",
                     "No se pudo registrar la solicitud."));
         }
+
+        // Ahora EF Core ya generó el identificador.
+        foreach (var notificacion in notificacionesNuevas)
+        {
+            notificacion.Url =
+                $"/Solicitudes?solicitudId={nuevaSolicitud.SolicitudId}";
+        }
+
+        await contexto.SaveChangesAsync();
+
 
         // Avisar a los administradores y bibliotecarios conectados
         foreach (var usuarioId in destinatarios)
@@ -184,7 +200,7 @@ public class SolicitudesService(
                 Fecha = DateTime.UtcNow,
                 Leida = false,
                 SolicitudId = solicitud.SolicitudId,
-                Url = "/Solicitudes/Index"
+                Url = $"/Solicitudes?solicitudId={solicitud.SolicitudId}"
             });
         }
 
@@ -339,7 +355,7 @@ public class SolicitudesService(
             Fecha = DateTime.UtcNow,
             Leida = false,
             SolicitudId = solicitud.SolicitudId,
-            Url = "/Asignaciones/Index"
+            Url = $"/Estudiante/MisSolicitudes?solicitudId={solicitud.SolicitudId}"
         };
 
         contexto.Notificaciones.Add(notificacion);
@@ -428,7 +444,7 @@ public class SolicitudesService(
             Fecha = DateTime.UtcNow,
             Leida = false,
             SolicitudId = solicitud.SolicitudId,
-            Url = "/"
+            Url = $"/Estudiante/MisSolicitudes?solicitudId={solicitud.SolicitudId}"
         };
 
         contexto.Notificaciones.Add(notificacion);

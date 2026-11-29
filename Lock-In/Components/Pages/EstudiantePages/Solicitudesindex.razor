@@ -10,15 +10,12 @@
 <div class="container-fluid py-4">
 
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h3 style="color: var(--lock-primary);">
+       
+         <h3 style="color: var(--lock-primary);">
                 <i class="bi bi-clipboard-check me-2"></i>
                 Mis Solicitudes
-            </h3>
-            <p class="text-muted mb-0">
-                Consulta el estado de tus solicitudes de casilleros.
-            </p>
-        </div>
+         </h3>
+        
 
         <a href="/" class="btn btn-primary">
             <i class="bi bi-plus-circle me-2"></i>
@@ -119,24 +116,31 @@
                             }
                         </TemplateColumn>
 
-                        <TemplateColumn Title="Opciones">
-                            @if (context.Estado == EstadoSolicitud.Pendiente)
-                            {
+                            <TemplateColumn Title="Opciones">
+
                                 <div class="d-flex justify-content-center gap-2">
+
                                     <button type="button"
-                                            class="btn btn-outline-danger btn-sm"
-                                            title="Cancelar solicitud"
-                                            disabled="@procesando"
-                                            @onclick="() => SeleccionarCancelacion(context)">
-                                        <i class="bi bi-x-circle"></i>
+                                            class="btn btn-outline-primary btn-sm"
+                                            title="Ver detalles"
+                                            @onclick="() => AbrirDetalleSolicitud(context)">
+                                        <i class="bi bi-eye"></i>
                                     </button>
+
+                                    @if (context.Estado == EstadoSolicitud.Pendiente)
+                                    {
+                                        <button type="button"
+                                                class="btn btn-outline-danger btn-sm"
+                                                title="Cancelar solicitud"
+                                                disabled="@procesando"
+                                                @onclick="() => SeleccionarCancelacion(context)">
+                                            <i class="bi bi-x-circle"></i>
+                                        </button>
+                                    }
+
                                 </div>
-                            }
-                            else
-                            {
-                                <span class="text-muted">Sin acciones</span>
-                            }
-                        </TemplateColumn>
+
+                            </TemplateColumn>
 
                     </QuickGrid>
 
@@ -207,6 +211,122 @@
 
 </div>
 
+@* Detalle de solicitud *@
+@if (solicitudDetalle is not null)
+{
+    <div class="lock-confirm-overlay">
+        <div class="card shadow-lg lock-confirm-dialog">
+
+            <div class="card-header text-white d-flex justify-content-between align-items-center"
+                 style="background: var(--lock-primary);">
+
+                <strong>
+                    <i class="bi bi-file-earmark-text me-2"></i>
+                    Detalle de Solicitud #@solicitudDetalle.SolicitudId
+                </strong>
+
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        aria-label="Cerrar"
+                        @onclick="CerrarDetalleSolicitud">
+                </button>
+            </div>
+
+            <div class="card-body">
+
+                <div class="mb-3">
+                    <strong>Casillero solicitado</strong>
+                    <p class="mb-0">
+                        Fila @solicitudDetalle.Casillero?.Fila -
+                        N° @solicitudDetalle.Casillero?.Numero
+                    </p>
+                </div>
+
+                <div class="mb-3">
+                    <strong>Fecha de solicitud</strong>
+                    <p class="mb-0">
+                        @solicitudDetalle.FechaSolicitud.ToLocalTime()
+                        .ToString("dd/MM/yyyy HH:mm")
+                    </p>
+                </div>
+
+                <div class="mb-3">
+                    <strong>Estado actual</strong>
+                    <div class="mt-1">
+                        <EstadoBadge Estado="@solicitudDetalle.Estado" />
+                    </div>
+                </div>
+
+                @if (solicitudDetalle.FechaRespuesta.HasValue)
+                {
+                    <div class="mb-3">
+                        <strong>Fecha de respuesta</strong>
+                        <p class="mb-0">
+                            @solicitudDetalle.FechaRespuesta.Value
+                            .ToLocalTime()
+                            .ToString("dd/MM/yyyy HH:mm")
+                        </p>
+                    </div>
+                }
+
+                @if (solicitudDetalle.Estado == EstadoSolicitud.Aprobada)
+                {
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Tu solicitud fue aprobada.
+                        La entrega de la llave está pendiente
+                        de coordinación.
+                    </div>
+                }
+
+                @if (solicitudDetalle.Estado == EstadoSolicitud.Rechazada)
+                {
+                    <div class="alert alert-danger">
+                        <i class="bi bi-x-circle me-2"></i>
+                        Tu solicitud fue rechazada.
+
+                        @if (!string.IsNullOrWhiteSpace(
+                            solicitudDetalle.MotivoRechazo))
+                        {
+                            <hr />
+                            <strong>Motivo:</strong>
+                            <p class="mb-0">
+                                @solicitudDetalle.MotivoRechazo
+                            </p>
+                        }
+                    </div>
+                }
+
+                @if (solicitudDetalle.Estado == EstadoSolicitud.Pendiente)
+                {
+                    <div class="alert alert-warning">
+                        <i class="bi bi-clock-history me-2"></i>
+                        Tu solicitud está pendiente de revisión.
+                    </div>
+                }
+
+                @if (solicitudDetalle.Estado == EstadoSolicitud.Cancelada)
+                {
+                    <div class="alert alert-secondary">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Esta solicitud fue cancelada.
+                    </div>
+                }
+
+            </div>
+
+            <div class="card-footer d-flex justify-content-end">
+                <button type="button"
+                        class="btn btn-secondary"
+                        @onclick="CerrarDetalleSolicitud">
+                    Cerrar
+                </button>
+            </div>
+
+        </div>
+    </div>
+}
+
 @code {
     [CascadingParameter]
     private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
@@ -218,6 +338,12 @@
     private bool cargando = true;
     private bool procesando = false;
     private string? error;
+
+    [SupplyParameterFromQuery(Name = "solicitudId")]
+    public int? SolicitudIdNotificacion { get; set; }
+
+    private Solicitudes? solicitudDetalle;
+    private int? ultimaSolicitudProcesada;
 
     protected override async Task OnInitializedAsync()
     {
@@ -250,6 +376,11 @@
             }
 
             await CargarSolicitudes();
+
+            if (SolicitudIdNotificacion.HasValue)
+            {
+                await MostrarSolicitudNotificacion();
+            }
         }
         catch (Exception)
         {
@@ -277,6 +408,16 @@
         {
             error = "No se pudieron consultar las solicitudes.";
         }
+    }
+
+    private void AbrirDetalleSolicitud(Solicitudes solicitud)
+    {
+        solicitudDetalle = solicitud;
+    }
+
+    private void CerrarDetalleSolicitud()
+    {
+        solicitudDetalle = null;
     }
 
     private void SeleccionarCancelacion(Solicitudes solicitud)
@@ -330,4 +471,44 @@
 
     private GridSort<Solicitudes> ordenFecha =
         GridSort<Solicitudes>.ByAscending(s => s.FechaSolicitud);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!SolicitudIdNotificacion.HasValue)
+        {
+            ultimaSolicitudProcesada = null;
+            return;
+        }
+
+        if (ultimaSolicitudProcesada == SolicitudIdNotificacion)
+            return;
+
+        // Esperamos a que termine la carga inicial.
+        if (cargando || estudiante is null)
+            return;
+
+        await MostrarSolicitudNotificacion();
+    }
+
+    private Task MostrarSolicitudNotificacion()
+    {
+        if (!SolicitudIdNotificacion.HasValue)
+            return Task.CompletedTask;
+
+        ultimaSolicitudProcesada = SolicitudIdNotificacion.Value;
+
+        // La lista ya está filtrada por el estudiante autenticado.
+        var solicitud = solicitudes.FirstOrDefault(s =>
+            s.SolicitudId == SolicitudIdNotificacion.Value);
+
+        if (solicitud is null)
+        {
+            error = "La solicitud indicada no existe o no te pertenece.";
+            return Task.CompletedTask;
+        }
+
+        solicitudDetalle = solicitud;
+
+        return Task.CompletedTask;
+    }
 }
