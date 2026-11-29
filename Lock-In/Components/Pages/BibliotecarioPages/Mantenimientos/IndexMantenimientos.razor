@@ -1,0 +1,260 @@
+﻿@page "/Mantenimientos"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Administrador, Bibliotecario")]
+
+@inject MantenimientosService mantenimientosService
+@inject ToastService toastService
+
+<PageTitle>Index de Mantenimientos</PageTitle>
+
+<div class="container">
+    <div class="card shadow-lg">
+
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title m-0">
+                Registro de Mantenimientos
+            </h5>
+
+            <a href="/Mantenimientos/Create" class="btn btn-primary">
+                <i class="bi bi-plus-square me-2"></i>
+                Nuevo Mantenimiento
+            </a>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+                <div class="col-3">
+                    <label class="col-form-label">
+                        <strong>Filtrar por</strong>
+                    </label>
+                </div>
+
+                <div class="col-4">
+                    <label class="col-form-label">
+                        <strong>Búsqueda</strong>
+                    </label>
+                </div>
+            </div>
+
+            <div class="row align-items-center">
+                <div class="col-3">
+                    <InputSelect class="form-select" @bind-Value="Filtro">
+                        <option value="" disabled>Elija una opción</option>
+                        <option value="Id">Id</option>
+                        <option value="Responsable">Responsable</option>
+                        <option value="Estado">Estado</option>
+                    </InputSelect>
+                </div>
+
+                <div class="col-4">
+                    <div class="input-group">
+                        <input class="form-control"
+                               @bind="ValorFiltro"
+                               placeholder="Buscar" />
+
+                        <button type="button"
+                                class="btn btn-outline-primary bi bi-search"
+                                @onclick="Buscar">
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lock-table-scroll">
+                <div class="table-responsive mt-3">
+
+                    <QuickGrid Items="@itemsQueryable"
+                               Class="table table-hover align-middle text-center mt-3">
+
+                        <PropertyColumn Property="@(m => m.MantenimientoId)"
+                                        Title="ID"
+                                        Sortable="true" />
+
+                        <PropertyColumn Property="@(m => m.FechaRegistro)"
+                                        Format="dd/MM/yyyy"
+                                        Title="Fecha"
+                                        Sortable="true" />
+
+                        <TemplateColumn Title="Inspección">
+                            @(context.InspeccionId.HasValue ? $"#{context.InspeccionId}" : "Directo")
+                        </TemplateColumn>
+
+                        <TemplateColumn Title="Responsable">
+                            @(context.UsuarioResponsable?.UserName ?? "No disponible")
+                        </TemplateColumn>
+
+                        <TemplateColumn Title="Casilleros">
+                            @context.Detalles.Count
+                        </TemplateColumn>
+
+                        <TemplateColumn Title="Exitosos">
+                            @context.Detalles.Count(d => d.ReparacionExitosa == true)
+                        </TemplateColumn>
+
+                        <PropertyColumn Property="@(m => m.Estado)"
+                                        Title="Estado"
+                                        Sortable="true" />
+
+                        <TemplateColumn Title="Opciones">
+                            <div class="d-flex justify-content-center gap-2">
+                                @if (context.Estado != EstadoMantenimiento.Finalizado)
+                                {
+                                    <a href="/Mantenimientos/Editar/@context.MantenimientoId"
+                                       class="btn btn-outline-primary btn-sm"
+                                       title="Editar mantenimiento">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                }
+
+                                <button type="button"
+                                        class="btn btn-outline-primary btn-sm"
+                                        title="Ver detalles"
+                                        @onclick="() => VerDetalles(context)">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                        </TemplateColumn>
+
+                    </QuickGrid>
+
+                </div>
+            </div>
+
+            @if (mantenimientoSeleccionado is not null)
+            {
+                <div class="mt-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5>
+                            Detalles del mantenimiento #@mantenimientoSeleccionado.MantenimientoId
+                        </h5>
+
+                        <button class="btn btn-outline-secondary btn-sm"
+                                @onclick="CerrarDetalles">
+                            Cerrar
+                        </button>
+                    </div>
+
+                    <div class="lock-table-scroll">
+                        <div class="table-responsive">
+                            <QuickGrid Items="@detallesQueryable"
+                                       Class="table table-hover align-middle text-center">
+
+                                <TemplateColumn Title="Casillero">
+                                    @(context.Casillero?.Numero.ToString() ?? context.CasilleroId.ToString())
+                                </TemplateColumn>
+
+                                <PropertyColumn Property="@(d => d.TipoMantenimiento)"
+                                                Title="Tipo" />
+
+                                <TemplateColumn Title="Motivo">
+                                    @(string.IsNullOrWhiteSpace(context.Motivo) ? "Sin motivo" : context.Motivo)
+                                </TemplateColumn>
+
+                                <TemplateColumn Title="Trabajo">
+                                    @(string.IsNullOrWhiteSpace(context.DescripcionTrabajo) ? "Sin descripción" : context.DescripcionTrabajo)
+                                </TemplateColumn>
+
+                                <TemplateColumn Title="Resultado">
+                                    @if (context.ReparacionExitosa == true)
+                                    {
+                                        <span class="badge bg-success">Exitoso</span>
+                                    }
+                                    else if (context.ReparacionExitosa == false)
+                                    {
+                                        <span class="badge bg-danger">Fallido</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Pendiente</span>
+                                    }
+                                </TemplateColumn>
+
+                            </QuickGrid>
+                        </div>
+                    </div>
+                </div>
+            }
+
+        </div>
+
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <label>
+                <strong>Cantidad:</strong>
+                @itemsQueryable.Count()
+            </label>
+
+            <label>
+                <strong>Finalizados:</strong>
+                @itemsQueryable.Count(m => m.Estado == EstadoMantenimiento.Finalizado)
+            </label>
+        </div>
+
+    </div>
+</div>
+
+@code {
+    private List<Mantenimientos> mantenimientos = new();
+    private IQueryable<Mantenimientos> itemsQueryable = new List<Mantenimientos>().AsQueryable();
+    private Mantenimientos? mantenimientoSeleccionado;
+
+    private IQueryable<DetalleMantenimientos> detallesQueryable =>
+        mantenimientoSeleccionado?.Detalles.AsQueryable()
+        ?? new List<DetalleMantenimientos>().AsQueryable();
+
+    private string Filtro = string.Empty;
+    private string ValorFiltro = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarMantenimientos();
+    }
+
+    private async Task CargarMantenimientos()
+    {
+        var resultado = await mantenimientosService.GetList(m => true);
+
+        if (resultado.IsSuccess)
+        {
+            mantenimientos = resultado.Value ?? new();
+            itemsQueryable = mantenimientos.AsQueryable();
+        }
+        else
+        {
+            toastService.ShowError(resultado.Error.Description);
+        }
+    }
+
+    private void Buscar()
+    {
+        IEnumerable<Mantenimientos> resultado = mantenimientos;
+
+        if (!string.IsNullOrWhiteSpace(ValorFiltro))
+        {
+            string valor = ValorFiltro.Trim();
+
+            resultado = Filtro switch
+            {
+                "Id" => resultado.Where(m => m.MantenimientoId.ToString().Contains(valor)),
+                "Responsable" => resultado.Where(m =>
+                    (m.UsuarioResponsable?.UserName ?? string.Empty)
+                        .Contains(valor, StringComparison.OrdinalIgnoreCase)),
+                "Estado" => resultado.Where(m =>
+                    m.Estado.ToString().Contains(valor, StringComparison.OrdinalIgnoreCase)),
+                _ => resultado
+            };
+        }
+
+        itemsQueryable = resultado.AsQueryable();
+    }
+
+    private void VerDetalles(Mantenimientos mantenimiento)
+    {
+        mantenimientoSeleccionado = mantenimiento;
+    }
+
+    private void CerrarDetalles()
+    {
+        mantenimientoSeleccionado = null;
+    }
+}
