@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261126143613_AgregarInspecciones";
+    public override string LastMigrationId => "20261129020629_Mantenimientos";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -28,7 +28,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-        modelBuilder.Entity("Lock_In.Data.ApplicationUser", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.ApplicationUser", b =>
             {
                 b.Property<string>("Id")
                     .HasColumnType("nvarchar(450)");
@@ -98,7 +98,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUsers");
             });
 
-        modelBuilder.Entity("Lock_In.Models.Asignaciones", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.Asignaciones", b =>
             {
                 var asignacionId = b.Property<int>("AsignacionId")
                     .ValueGeneratedOnAdd()
@@ -141,7 +141,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Asignaciones");
             });
 
-        modelBuilder.Entity("Lock_In.Models.Casilleros", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.Casilleros", b =>
             {
                 var casilleroId = b.Property<int>("CasilleroId")
                     .ValueGeneratedOnAdd()
@@ -169,7 +169,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Casilleros");
             });
 
-        modelBuilder.Entity("Lock_In.Models.DetalleInspecciones", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.DetalleInspecciones", b =>
             {
                 var detalleId = b.Property<int>("DetalleId")
                     .ValueGeneratedOnAdd()
@@ -204,7 +204,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("DetalleInspecciones");
             });
 
-        modelBuilder.Entity("Lock_In.Models.Estudiantes", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.Estudiantes", b =>
             {
                 var estudianteId = b.Property<int>("EstudianteId")
                     .ValueGeneratedOnAdd()
@@ -232,7 +232,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Estudiantes");
             });
 
-        modelBuilder.Entity("Lock_In.Models.HistorialMovimientos", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.HistorialMovimientos", b =>
             {
                 var historialMovimientoId = b.Property<int>("HistorialMovimientoId")
                     .ValueGeneratedOnAdd()
@@ -265,7 +265,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("HistorialMovimientos");
             });
 
-        modelBuilder.Entity("Lock_In.Models.Inspecciones", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.Inspecciones", b =>
             {
                 var inspeccionId = b.Property<int>("InspeccionId")
                     .ValueGeneratedOnAdd()
@@ -296,7 +296,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Inspecciones");
             });
 
-        modelBuilder.Entity("Lock_In.Models.Llaves", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.Llaves", b =>
             {
                 var llaveId = b.Property<int>("LlaveId")
                     .ValueGeneratedOnAdd()
@@ -324,7 +324,64 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Llaves");
             });
 
-        modelBuilder.Entity("Lock_In.Models.Notificaciones", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.Mantenimientos", b =>
+            {
+                var mantenimientoId = b.Property<int>("MantenimientoId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(mantenimientoId);
+
+                b.Property<int>("CasilleroId")
+                    .HasColumnType("int");
+
+                b.Property<string>("DescripcionTrabajo")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<int>("Estado")
+                    .HasColumnType("int");
+
+                b.Property<DateTime?>("FechaFinalizacion")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime?>("FechaInicio")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("FechaRegistro")
+                    .HasColumnType("datetime2");
+
+                b.Property<int?>("InspeccionId")
+                    .HasColumnType("int");
+
+                b.Property<string>("Motivo")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("nvarchar(300)");
+
+                b.Property<string>("Observaciones")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<bool?>("ReparacionExitosa")
+                    .HasColumnType("bit");
+
+                b.Property<string>("UsuarioId")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(450)");
+
+                b.HasKey("MantenimientoId");
+
+                b.HasIndex("CasilleroId");
+
+                b.HasIndex("InspeccionId");
+
+                b.HasIndex("UsuarioId");
+
+                b.ToTable("Mantenimientos");
+            });
+
+        modelBuilder.Entity("Lock_In.Core.Entities.Notificaciones", b =>
             {
                 var notificacionId = b.Property<int>("NotificacionId")
                     .ValueGeneratedOnAdd()
@@ -365,7 +422,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Notificaciones");
             });
 
-        modelBuilder.Entity("Lock_In.Models.Solicitudes", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.Solicitudes", b =>
             {
                 var solicitudId = b.Property<int>("SolicitudId")
                     .ValueGeneratedOnAdd()
@@ -593,29 +650,29 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUserTokens");
             });
 
-        modelBuilder.Entity("Lock_In.Models.Asignaciones", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.Asignaciones", b =>
             {
-                b.HasOne("Lock_In.Models.Casilleros", "Casillero")
+                b.HasOne("Lock_In.Core.Entities.Casilleros", "Casillero")
                     .WithMany("Asignaciones")
                     .HasForeignKey("CasilleroId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
-                b.HasOne("Lock_In.Models.Estudiantes", "Estudiante")
+                b.HasOne("Lock_In.Core.Entities.Estudiantes", "Estudiante")
                     .WithMany("Asignaciones")
                     .HasForeignKey("EstudianteId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
-                b.HasOne("Lock_In.Models.Llaves", "Llave")
+                b.HasOne("Lock_In.Core.Entities.Llaves", "Llave")
                     .WithMany("Asignaciones")
                     .HasForeignKey("LlaveId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
-                b.HasOne("Lock_In.Models.Solicitudes", "Solicitud")
+                b.HasOne("Lock_In.Core.Entities.Solicitudes", "Solicitud")
                     .WithOne("Asignaciones")
-                    .HasForeignKey("Lock_In.Models.Asignaciones", "SolicitudId")
+                    .HasForeignKey("Lock_In.Core.Entities.Asignaciones", "SolicitudId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
@@ -628,15 +685,15 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Solicitud");
             });
 
-        modelBuilder.Entity("Lock_In.Models.DetalleInspecciones", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.DetalleInspecciones", b =>
             {
-                b.HasOne("Lock_In.Models.Casilleros", "Casillero")
+                b.HasOne("Lock_In.Core.Entities.Casilleros", "Casillero")
                     .WithMany()
                     .HasForeignKey("CasilleroId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.HasOne("Lock_In.Models.Inspecciones", "Inspeccion")
+                b.HasOne("Lock_In.Core.Entities.Inspecciones", "Inspeccion")
                     .WithMany("Detalles")
                     .HasForeignKey("InspeccionId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -647,26 +704,26 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Inspeccion");
             });
 
-        modelBuilder.Entity("Lock_In.Models.Estudiantes", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.Estudiantes", b =>
             {
-                b.HasOne("Lock_In.Data.ApplicationUser", "ApplicationUser")
+                b.HasOne("Lock_In.Core.Entities.ApplicationUser", "ApplicationUser")
                     .WithOne("Estudiante")
-                    .HasForeignKey("Lock_In.Models.Estudiantes", "ApplicationUserId")
+                    .HasForeignKey("Lock_In.Core.Entities.Estudiantes", "ApplicationUserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
                 b.Navigation("ApplicationUser");
             });
 
-        modelBuilder.Entity("Lock_In.Models.HistorialMovimientos", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.HistorialMovimientos", b =>
             {
-                b.HasOne("Lock_In.Models.Asignaciones", "Asignacion")
+                b.HasOne("Lock_In.Core.Entities.Asignaciones", "Asignacion")
                     .WithMany()
                     .HasForeignKey("AsignacionId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("Lock_In.Data.ApplicationUser", "RegistradoPor")
+                b.HasOne("Lock_In.Core.Entities.ApplicationUser", "RegistradoPor")
                     .WithMany("MovimientosRegistrados")
                     .HasForeignKey("RegistradoPorId");
 
@@ -675,9 +732,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("RegistradoPor");
             });
 
-        modelBuilder.Entity("Lock_In.Models.Inspecciones", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.Inspecciones", b =>
             {
-                b.HasOne("Lock_In.Data.ApplicationUser", "Responsable")
+                b.HasOne("Lock_In.Core.Entities.ApplicationUser", "Responsable")
                     .WithMany()
                     .HasForeignKey("ResponsableId")
                     .OnDelete(DeleteBehavior.Restrict)
@@ -686,24 +743,50 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Responsable");
             });
 
-        modelBuilder.Entity("Lock_In.Models.Llaves", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.Llaves", b =>
             {
-                b.HasOne("Lock_In.Models.Casilleros", "Casillero")
+                b.HasOne("Lock_In.Core.Entities.Casilleros", "Casillero")
                     .WithOne("Llave")
-                    .HasForeignKey("Lock_In.Models.Llaves", "CasilleroId")
+                    .HasForeignKey("Lock_In.Core.Entities.Llaves", "CasilleroId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
                 b.Navigation("Casillero");
             });
 
-        modelBuilder.Entity("Lock_In.Models.Notificaciones", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.Mantenimientos", b =>
             {
-                b.HasOne("Lock_In.Models.Solicitudes", "Solicitud")
+                b.HasOne("Lock_In.Core.Entities.Casilleros", "Casillero")
+                    .WithMany()
+                    .HasForeignKey("CasilleroId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Lock_In.Core.Entities.Inspecciones", "Inspeccion")
+                    .WithMany()
+                    .HasForeignKey("InspeccionId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Lock_In.Core.Entities.ApplicationUser", "UsuarioResponsable")
+                    .WithMany()
+                    .HasForeignKey("UsuarioId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Casillero");
+
+                b.Navigation("Inspeccion");
+
+                b.Navigation("UsuarioResponsable");
+            });
+
+        modelBuilder.Entity("Lock_In.Core.Entities.Notificaciones", b =>
+            {
+                b.HasOne("Lock_In.Core.Entities.Solicitudes", "Solicitud")
                     .WithMany()
                     .HasForeignKey("SolicitudId");
 
-                b.HasOne("Lock_In.Data.ApplicationUser", "Usuario")
+                b.HasOne("Lock_In.Core.Entities.ApplicationUser", "Usuario")
                     .WithMany("Notificaciones")
                     .HasForeignKey("UsuarioId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -714,21 +797,21 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Usuario");
             });
 
-        modelBuilder.Entity("Lock_In.Models.Solicitudes", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.Solicitudes", b =>
             {
-                b.HasOne("Lock_In.Models.Casilleros", "Casillero")
+                b.HasOne("Lock_In.Core.Entities.Casilleros", "Casillero")
                     .WithMany("Solicitudes")
                     .HasForeignKey("CasilleroId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
-                b.HasOne("Lock_In.Models.Estudiantes", "Estudiante")
+                b.HasOne("Lock_In.Core.Entities.Estudiantes", "Estudiante")
                     .WithMany("Solicitudes")
                     .HasForeignKey("EstudianteId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
-                b.HasOne("Lock_In.Data.ApplicationUser", "RevisadoPor")
+                b.HasOne("Lock_In.Core.Entities.ApplicationUser", "RevisadoPor")
                     .WithMany("SolicitudesRevisadas")
                     .HasForeignKey("RevisadoPorId");
 
@@ -750,7 +833,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
             {
-                b.HasOne("Lock_In.Data.ApplicationUser", null)
+                b.HasOne("Lock_In.Core.Entities.ApplicationUser", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -759,7 +842,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
             {
-                b.HasOne("Lock_In.Data.ApplicationUser", null)
+                b.HasOne("Lock_In.Core.Entities.ApplicationUser", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -768,7 +851,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserPasskey<string>", b =>
             {
-                b.HasOne("Lock_In.Data.ApplicationUser", null)
+                b.HasOne("Lock_In.Core.Entities.ApplicationUser", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -783,7 +866,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("Lock_In.Data.ApplicationUser", null)
+                b.HasOne("Lock_In.Core.Entities.ApplicationUser", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -792,14 +875,14 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
             {
-                b.HasOne("Lock_In.Data.ApplicationUser", null)
+                b.HasOne("Lock_In.Core.Entities.ApplicationUser", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
 
-        modelBuilder.Entity("Lock_In.Data.ApplicationUser", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.ApplicationUser", b =>
             {
                 b.Navigation("Estudiante");
 
@@ -810,7 +893,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("SolicitudesRevisadas");
             });
 
-        modelBuilder.Entity("Lock_In.Models.Casilleros", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.Casilleros", b =>
             {
                 b.Navigation("Asignaciones");
 
@@ -819,24 +902,24 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Solicitudes");
             });
 
-        modelBuilder.Entity("Lock_In.Models.Estudiantes", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.Estudiantes", b =>
             {
                 b.Navigation("Asignaciones");
 
                 b.Navigation("Solicitudes");
             });
 
-        modelBuilder.Entity("Lock_In.Models.Inspecciones", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.Inspecciones", b =>
             {
                 b.Navigation("Detalles");
             });
 
-        modelBuilder.Entity("Lock_In.Models.Llaves", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.Llaves", b =>
             {
                 b.Navigation("Asignaciones");
             });
 
-        modelBuilder.Entity("Lock_In.Models.Solicitudes", b =>
+        modelBuilder.Entity("Lock_In.Core.Entities.Solicitudes", b =>
             {
                 b.Navigation("Asignaciones");
             });

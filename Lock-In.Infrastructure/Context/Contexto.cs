@@ -21,6 +21,7 @@ public class Contexto : IdentityDbContext<ApplicationUser>
     public DbSet<HistorialMovimientos> HistorialMovimientos { get; set; }
     public DbSet<Inspecciones> Inspecciones { get; set; }
     public DbSet<DetalleInspecciones> DetalleInspecciones { get; set; }
+    public DbSet<Mantenimientos> Mantenimientos { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -78,5 +79,24 @@ public class Contexto : IdentityDbContext<ApplicationUser>
             .Property(d => d.Condicion)
             .HasConversion<string>()
             .HasMaxLength(30);
+
+        //Mantenimientos
+        modelBuilder.Entity<Mantenimientos>(entity =>
+        {
+            entity.HasOne(m => m.Casillero)
+                .WithMany()
+                .HasForeignKey(m => m.CasilleroId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(m => m.Inspeccion)
+                .WithMany()
+                .HasForeignKey(m => m.InspeccionId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(m => m.UsuarioResponsable)
+                .WithMany()
+                .HasForeignKey(m => m.UsuarioId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
     }
 }
