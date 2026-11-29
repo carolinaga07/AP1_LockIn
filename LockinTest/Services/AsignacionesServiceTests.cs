@@ -603,7 +603,7 @@ public class AsignacionesServiceTests
             casilleroGuardado.Estado);
 
         Assert.Equal(
-            "Llave Pérdida",
+            "Llave perdida",
             casilleroGuardado.MotivoInaccesibilidad);
 
         Assert.False(casilleroGuardado.LlaveDisponible);
@@ -736,6 +736,21 @@ public class AsignacionesServiceTests
             contexto.Asignaciones.Add(asignacion);
             await contexto.SaveChangesAsync();
 
+            contexto.PerdidasLlaves.Add(new PerdidasLlaves
+            {
+                AsignacionId = asignacion.AsignacionId,
+                EstudianteId = estudiante.EstudianteId,
+                LlaveId = llave.LlaveId,
+                OrigenId = Guid.NewGuid(),
+                NumeroPerdida = 1,
+                Monto = 300m,
+                FechaRegistro = DateTime.UtcNow,
+                EnviadaRegistro = false,
+                IntentosEnvio = 0
+            });
+
+            await contexto.SaveChangesAsync();
+
             estudianteId = estudiante.EstudianteId;
         }
 
@@ -834,6 +849,21 @@ public class AsignacionesServiceTests
 
                 contexto.Asignaciones.Add(asignacion);
                 await contexto.SaveChangesAsync();
+
+                contexto.PerdidasLlaves.Add(new PerdidasLlaves
+                {
+                    AsignacionId = asignacion.AsignacionId,
+                    EstudianteId = estudianteId,
+                    LlaveId = llave.LlaveId,
+                    OrigenId = Guid.NewGuid(),
+                    NumeroPerdida = i,
+                    Monto = 300m,
+                    FechaRegistro = DateTime.UtcNow,
+                    EnviadaRegistro = false,
+                    IntentosEnvio = 0
+                });
+
+                await contexto.SaveChangesAsync();
             }
         }
 
@@ -931,6 +961,20 @@ public class AsignacionesServiceTests
                 };
 
                 contexto.Asignaciones.Add(asignacion);
+                await contexto.SaveChangesAsync();
+                contexto.PerdidasLlaves.Add(new PerdidasLlaves
+                {
+                    AsignacionId = asignacion.AsignacionId,
+                    EstudianteId = estudianteId,
+                    LlaveId = llave.LlaveId,
+                    OrigenId = Guid.NewGuid(),
+                    NumeroPerdida = i,
+                    Monto = 300m + ((i - 1) / 3) * 250m,
+                    FechaRegistro = DateTime.UtcNow,
+                    EnviadaRegistro = false,
+                    IntentosEnvio = 0
+                });
+
                 await contexto.SaveChangesAsync();
             }
         }
