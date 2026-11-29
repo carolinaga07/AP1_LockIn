@@ -926,3 +926,1008 @@ a {
         padding: 12px 15px;
     }
 }
+
+
+/* =========================================
+   LOCK-IN - ESTILOS BASE
+   ========================================= */
+
+html, body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    min-height: 100%;
+}
+
+html {
+    background-color: #103965;
+}
+
+a, .btn-link {
+    color: #444EAA;
+}
+
+.content {
+    padding-top: 1.1rem;
+}
+
+h1:focus {
+    outline: none;
+}
+
+/* VALIDACIONES */
+
+.valid.modified:not([type=checkbox]) {
+    outline: 1px solid #26b050;
+}
+
+.invalid {
+    outline: 1px solid #e50000;
+}
+
+.validation-message {
+    color: #e50000;
+}
+
+/* ERRORES DE BLAZOR */
+
+.blazor-error-boundary {
+    background: url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTYiIGhlaWdodD0iNDkiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIG92ZXJmbG93PSJoaWRkZW4iPjxkZWZzPjxjbGlwUGF0aCBpZD0iY2xpcDAiPjxyZWN0IHg9IjIzNSIgeT0iNTEiIHdpZHRoPSI1NiIgaGVpZ2h0PSI0OSIvPjwvZGVmcz48L3N2Zz4=) no-repeat 1rem / 1.8rem, #b32121;
+    padding: 1rem 1rem 1rem 3.7rem;
+    color: white;
+}
+
+    .blazor-error-boundary::after {
+        content: "An error has occurred.";
+    }
+
+.darker-border-checkbox.form-check-input {
+    border-color: #929292;
+}
+
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
+    text-align: start;
+}
+
+
+/* =========================================
+   PALETA INSTITUCIONAL - LOCK-IN
+   ========================================= */
+
+:root {
+    /* Azul oscuro institucional */
+    --lock-primary: #103965;
+    /* Rojo institucional */
+    --lock-secondary: #B13530;
+    /* Azul violeta para acciones */
+    --lock-action: #444EAA;
+    /* Azul claro */
+    --lock-light-blue: #9CBDEB;
+    /* Dorado */
+    --lock-accent: #EDBD60;
+    /* Rojo de peligro */
+    --lock-danger: #AB3730;
+    /* Fondo principal */
+    --lock-background: #103965;
+    /* Superficies */
+    --lock-surface: #FFFFFF;
+    /* Bordes */
+    --lock-border: #DCE3EE;
+    /* Texto */
+    --lock-text: #293967;
+    --lock-text-muted: #667085;
+}
+
+
+/* =========================================
+   FONDO GENERAL DEL SISTEMA
+   ========================================= */
+
+html,
+body {
+    background-color: var(--lock-background);
+}
+
+body {
+    color: var(--lock-text);
+    min-height: 100vh;
+}
+
+/* Contenedores principales de Blazor */
+
+.page,
+main {
+    min-height: 100%;
+}
+
+/*
+   Los contenedores transparentes permiten
+   visualizar el fondo azul institucional.
+*/
+
+.page,
+main,
+.content {
+    background-color: transparent;
+}
+
+
+/* =========================================
+   TITULOS
+   ========================================= */
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--lock-primary);
+}
+
+/*
+   Los encabezados fuera de tarjetas pueden
+   utilizar texto blanco sobre el fondo azul.
+*/
+
+.lock-page-title {
+    color: white;
+    font-weight: 700;
+}
+
+.lock-page-subtitle {
+    color: #DCE8F7;
+}
+
+
+/* =========================================
+   TARJETAS
+   ========================================= */
+
+.card {
+    background-color: var(--lock-surface);
+    border: 1px solid var(--lock-border);
+    border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.10);
+}
+
+.card-header {
+    background-color: var(--lock-secondary);
+    color: white;
+    border-radius: 14px 14px 0 0;
+    padding: 15px 20px;
+}
+
+    .card-header h1,
+    .card-header h2,
+    .card-header h3,
+    .card-header h4,
+    .card-header h5,
+    .card-header h6 {
+        color: white;
+    }
+
+.card-body {
+    color: var(--lock-text);
+}
+
+
+/* =========================================
+   BOTONES
+   ========================================= */
+
+.btn {
+    border-radius: 9px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+/* Botón principal */
+
+.btn-primary {
+    background-color: var(--lock-action);
+    border-color: var(--lock-action);
+    color: white;
+}
+
+    .btn-primary:hover,
+    .btn-primary:focus {
+        background-color: #343E91;
+        border-color: #343E91;
+        color: white;
+    }
+
+/* Botón peligro */
+
+.btn-danger {
+    background-color: var(--lock-danger);
+    border-color: var(--lock-danger);
+    color: white;
+}
+
+    .btn-danger:hover {
+        background-color: #8F2925;
+        border-color: #8F2925;
+        color: white;
+    }
+
+/* Botón advertencia */
+
+.btn-warning {
+    background-color: var(--lock-accent);
+    border-color: var(--lock-accent);
+    color: var(--lock-text);
+}
+
+    .btn-warning:hover {
+        background-color: #DDA94B;
+        border-color: #DDA94B;
+        color: var(--lock-text);
+    }
+
+/* Botón contorno */
+
+.btn-outline-primary {
+    color: var(--lock-action);
+    border-color: var(--lock-action);
+}
+
+    .btn-outline-primary:hover {
+        background-color: var(--lock-action);
+        border-color: var(--lock-action);
+        color: white;
+    }
+
+/* Enfoque */
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #9CBDEB;
+}
+
+
+/* =========================================
+   FORMULARIOS
+   ========================================= */
+
+.form-control,
+.form-select {
+    border: 1px solid var(--lock-border);
+    border-radius: 9px;
+    padding: 10px 13px;
+    background-color: white;
+    color: var(--lock-text);
+}
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--lock-action);
+        box-shadow: 0 0 0 0.2rem rgba(68, 78, 170, 0.12);
+    }
+
+.form-label {
+    color: var(--lock-text);
+    font-weight: 600;
+}
+
+
+/* =========================================
+   TABLAS
+   ========================================= */
+
+.table {
+    --bs-table-color: var(--lock-text);
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--lock-border);
+}
+
+    .table thead th {
+        background-color: var(--lock-secondary);
+        color: white;
+        font-weight: 600;
+        padding: 13px;
+    }
+
+    .table tbody td {
+        padding: 12px;
+        vertical-align: middle;
+    }
+
+.table-hover tbody tr:hover {
+    background-color: #F0F2FA;
+}
+
+
+/* =========================================
+   MODALES
+   ========================================= */
+
+.modal-content {
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+    background-color: white;
+}
+
+.modal-header {
+    background-color: var(--lock-primary);
+    color: white;
+}
+
+.modal-title {
+    color: white;
+}
+
+.modal-body {
+    color: var(--lock-text);
+}
+
+
+/* =========================================
+   PAGINACION
+   ========================================= */
+
+.page-link {
+    color: var(--lock-action);
+}
+
+.page-item.active .page-link {
+    background-color: var(--lock-action);
+    border-color: var(--lock-action);
+}
+
+
+/* =========================================
+   ENLACES
+   ========================================= */
+
+a {
+    color: var(--lock-action);
+}
+
+    a:hover {
+        color: #343E91;
+    }
+
+
+/* =========================================
+   ACCESIBILIDAD
+   ========================================= */
+
+:focus-visible {
+    outline: 2px solid var(--lock-action);
+    outline-offset: 2px;
+}
+
+
+/* =========================================
+   BARRA SUPERIOR - LOCK-IN
+   ========================================= */
+
+.lock-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 68px;
+    padding: 12px 28px;
+    background: var(--lock-surface);
+    border-bottom: 1px solid var(--lock-border);
+    position: relative;
+    z-index: 20;
+}
+
+.lock-topbar-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--lock-primary);
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.lock-topbar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+
+/* =========================================
+   LOGO DEL ROBOT
+   ========================================= */
+
+.lockin-header-logo {
+    height: 48px;
+    width: auto;
+    max-width: 150px;
+    object-fit: contain;
+    transition: transform 0.2s ease;
+}
+
+    .lockin-header-logo:hover {
+        transform: scale(1.05);
+    }
+
+
+/* =========================================
+   MODAL DE CONFIRMACION
+   ========================================= */
+
+.lock-confirm-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 24, 49, 0.70);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    z-index: 2000;
+}
+
+.lock-confirm-dialog {
+    width: 100%;
+    max-width: 440px;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+
+/* =========================================
+   COMPONENTE GLOBAL DE ESTADOS
+   ========================================= */
+
+.estado-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    padding: 5px 8px;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+/* Disponible / Aprobado / Bueno */
+
+.estado-exito {
+    background: #DCE9DF;
+    color: #40694C;
+}
+
+/* Ocupado / Rechazado / Perdido */
+
+.estado-peligro {
+    background: #F6DDDA;
+    color: #98483F;
+}
+
+/* Pendiente / Regular / Deteriorado */
+
+.estado-advertencia {
+    background: #FFF1C5;
+    color: #925936;
+}
+
+/* Activa / Entregada / En proceso */
+
+.estado-info {
+    background: #DCEAFB;
+    color: #345F99;
+}
+
+/* Finalizada / Completada */
+
+.estado-finalizado {
+    background: #E6E2F4;
+    color: #63528C;
+}
+
+/* Cancelada / Estado neutral */
+
+.estado-neutro {
+    background: #E2E8F0;
+    color: #536477;
+}
+
+
+/* =========================================
+   RESPONSIVE - TABLETS Y TELEFONOS
+   ========================================= */
+
+@media (max-width: 640px) {
+
+    .lock-topbar {
+        min-height: 58px;
+        padding: 10px 16px;
+    }
+
+    .lock-topbar-title {
+        font-size: 0.9rem;
+    }
+
+    .card {
+        border-radius: 12px;
+    }
+
+    .card-header {
+        padding: 12px 15px;
+    }
+
+    .content {
+        padding-top: 0.8rem;
+    }
+}
+
+@media (max-width: 576px) {
+
+    .lockin-header-logo {
+        height: 38px;
+        max-width: 110px;
+    }
+}
+
+/* =========================================
+   LOCK-IN - ENCABEZADOS INSTITUCIONALES
+   ========================================= */
+
+/* Encabezados de tarjetas */
+.card > .card-header {
+    background-color: var(--lock-secondary);
+    color: #FFFFFF;
+}
+
+    .card > .card-header h1,
+    .card > .card-header h2,
+    .card > .card-header h3,
+    .card > .card-header h4,
+    .card > .card-header h5,
+    .card > .card-header h6 {
+        color: #FFFFFF;
+    }
+
+/* Encabezados de tablas Bootstrap */
+.table > thead > tr > th {
+    background-color: var(--lock-secondary);
+    color: #FFFFFF;
+}
+
+/* Encabezados de QuickGrid */
+.quickgrid thead th,
+.quickgrid thead th.col-title,
+.quickgrid thead th.col-options-button {
+    background-color: var(--lock-secondary);
+    color: #FFFFFF;
+}
+
+    /* Texto y botones de encabezados QuickGrid */
+    .quickgrid thead th .col-title-text,
+    .quickgrid thead th button {
+        color: #FFFFFF;
+    }
+
+
+/* =========================================
+   LOCK-IN - QUICKGRID COMPACTO
+   ========================================= */
+
+/* Encabezados de columnas */
+.quickgrid thead th {
+    background-color: var(--lock-secondary);
+    color: #FFFFFF;
+    /* Reducir altura del encabezado */
+    padding: 9px 12px !important;
+    height: 44px;
+    /* Líneas divisorias verticales */
+    border-right: 1px solid rgba(255, 255, 255, 0.45);
+    border-bottom: 2px solid #8F2925;
+    font-size: 0.95rem;
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+    /* Evitar línea adicional en última columna */
+    .quickgrid thead th:last-child {
+        border-right: none;
+    }
+
+    /* Títulos de columnas */
+    .quickgrid thead th .col-title {
+        padding: 0;
+        min-height: 0;
+        color: #FFFFFF;
+    }
+
+    /* Botones internos del encabezado */
+    .quickgrid thead th button {
+        color: #FFFFFF;
+    }
+
+/* Celdas de datos */
+.quickgrid tbody td {
+    padding: 8px 12px !important;
+    /* Separación entre campos */
+    border-right: 1px solid #DCE3EE;
+    border-bottom: 1px solid #DCE3EE;
+    vertical-align: middle;
+}
+
+    /* Última columna */
+    .quickgrid tbody td:last-child {
+        border-right: none;
+    }
+
+/* Filas */
+.quickgrid tbody tr {
+    height: 44px;
+}
+
+    /* Resaltar fila al pasar el cursor */
+    .quickgrid tbody tr:hover td {
+        background-color: #F4F7FC;
+    }
+
+/* Tabla completa */
+.quickgrid {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+
+    /* =========================================
+   LOCK-IN - QUICKGRID COMPACTO
+   ========================================= */
+
+    /* Encabezados de columnas */
+    .quickgrid thead th {
+        background-color: var(--lock-secondary);
+        color: #FFFFFF;
+        /* Reducir altura del encabezado */
+        padding: 9px 12px !important;
+        height: 44px;
+        /* Líneas divisorias verticales */
+        border-right: 1px solid rgba(255, 255, 255, 0.45);
+        border-bottom: 2px solid #8F2925;
+        font-size: 0.95rem;
+        font-weight: 600;
+        vertical-align: middle;
+    }
+
+        /* Evitar línea adicional en última columna */
+        .quickgrid thead th:last-child {
+            border-right: none;
+        }
+
+        /* Títulos de columnas */
+        .quickgrid thead th .col-title {
+            padding: 0;
+            min-height: 0;
+            color: #FFFFFF;
+        }
+
+        /* Botones internos del encabezado */
+        .quickgrid thead th button {
+            color: #FFFFFF;
+        }
+
+    /* Celdas de datos */
+    .quickgrid tbody td {
+        padding: 8px 12px !important;
+        /* Separación entre campos */
+        border-right: 1px solid #DCE3EE;
+        border-bottom: 1px solid #DCE3EE;
+        vertical-align: middle;
+    }
+
+        /* Última columna */
+        .quickgrid tbody td:last-child {
+            border-right: none;
+        }
+
+    /* Filas */
+    .quickgrid tbody tr {
+        height: 44px;
+    }
+
+        /* Resaltar fila al pasar el cursor */
+        .quickgrid tbody tr:hover td {
+            background-color: #F4F7FC;
+        }
+
+/* Tabla completa */
+.quickgrid {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+/* =========================================
+   LOCK-IN - ENCABEZADO DE FILAS DE CASILLEROS
+   ========================================= */
+
+.lock-fila-header {
+    background-color: var(--lock-secondary);
+    color: #FFFFFF;
+    padding: 14px 20px;
+    border-radius: 8px;
+    font-size: 1.25rem;
+    font-weight: 500;
+    margin-bottom: 12px;
+    box-shadow: none;
+}
+
+    .lock-fila-header h1,
+    .lock-fila-header h2,
+    .lock-fila-header h3,
+    .lock-fila-header h4,
+    .lock-fila-header h5 {
+        color: #FFFFFF;
+        margin: 0;
+    }
+
+
+/* =========================================
+   ENCABEZADO DE FILA ACTIVA - LOCK-IN
+   ========================================= */
+
+.lock-fila-header {
+    background-color: #B13530;
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px 8px 0 0;
+    box-shadow: none;
+}
+
+    .lock-fila-header h5 {
+        color: white;
+        font-size: 1.25rem;
+        font-weight: 500;
+        margin: 0;
+    }
+
+
+
+/* =========================================
+   LOCK-IN - QUICKGRID CON HEADER FIJO
+   ========================================= */
+
+.lock-table-scroll {
+    width: 100%;
+    height: 450px;
+    overflow-y: auto;
+    overflow-x: auto;
+    position: relative;
+    isolation: isolate;
+}
+
+    /* Tabla QuickGrid */
+    .lock-table-scroll table {
+        width: 100%;
+        border-collapse: separate !important;
+        border-spacing: 0;
+        margin-bottom: 0;
+    }
+
+        /* Encabezados fijos */
+        .lock-table-scroll table thead th {
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 20 !important;
+            background: #B13530 !important;
+            color: white !important;
+            padding: 9px 12px !important;
+            height: 44px;
+            border-right: 1px solid rgba(255,255,255,0.45);
+            border-bottom: 2px solid #8F2925;
+            background-clip: padding-box;
+        }
+
+            /* Elementos internos de QuickGrid */
+            .lock-table-scroll table thead th .col-title,
+            .lock-table-scroll table thead th .col-title-text,
+            .lock-table-scroll table thead th button {
+                color: white !important;
+            }
+
+        /* Celdas */
+        .lock-table-scroll table tbody td {
+            padding: 8px 12px !important;
+            border-right: 1px solid #DCE3EE;
+            border-bottom: 1px solid #DCE3EE;
+            background-color: white;
+        }
+
+        /* Última columna */
+        .lock-table-scroll table th:last-child,
+        .lock-table-scroll table td:last-child {
+            border-right: none;
+        }
+
+        /* Hover */
+        .lock-table-scroll table tbody tr:hover td {
+            background-color: #F4F7FC;
+        }
+
+/* =========================================
+   COLOR INSTITUCIONAL UNIFICADO
+   ========================================= */
+
+:root {
+    --lock-red: #B13530;
+}
+
+/* Encabezados de tarjetas */
+.card-header {
+    background-color: var(--lock-red) !important;
+}
+
+/* Encabezado de filas de casilleros */
+.lock-fila-header {
+    background-color: var(--lock-red) !important;
+}
+
+
+/* Fondo del modal */
+.lock-detalle-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+/* Contenedor principal */
+.lock-detalle-modal {
+    width: 100%;
+    max-width: 1000px;
+    max-height: 90vh;
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.25);
+}
+
+/* Encabezado */
+.lock-detalle-header {
+    background: var(--lock-primary);
+    color: white;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+/* Contenido */
+.lock-detalle-body {
+    padding: 24px;
+    overflow-y: auto;
+    min-height: 0;
+    color: #243b63;
+}
+
+    .lock-detalle-body .table {
+        margin-bottom: 0;
+    }
+
+        .lock-detalle-body .table th,
+        .lock-detalle-body .table td {
+            vertical-align: middle;
+            padding: 12px;
+        }
+
+/* Pie */
+.lock-detalle-footer {
+    padding: 14px 24px;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: flex-end;
+    background: #ffffff;
+}
+
+/* Adaptación para móviles */
+@media (max-width: 768px) {
+    .lock-detalle-overlay {
+        padding: 10px;
+    }
+
+    .lock-detalle-modal {
+        max-height: 95vh;
+    }
+
+    .lock-detalle-header {
+        padding: 15px;
+    }
+
+    .lock-detalle-body {
+        padding: 15px;
+    }
+
+    .lock-detalle-footer {
+        padding: 12px 15px;
+    }
+}
+
+/* =========================================
+   BOTON ACCION MANTENIMIENTO - LOCK-IN
+   ========================================= */
+
+a.btn.btn-mantenimiento-amarillo,
+.btn.btn-mantenimiento-amarillo {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 1px solid #936A25 !important;
+    color: #936A25 !important;
+}
+
+    a.btn.btn-mantenimiento-amarillo:hover,
+    a.btn.btn-mantenimiento-amarillo:focus-visible,
+    .btn.btn-mantenimiento-amarillo:hover,
+    .btn.btn-mantenimiento-amarillo:focus-visible {
+        background-color: #FFE49E !important;
+        border-color: #7A4918 !important;
+        color: #7A4918 !important;
+    }
+
+    a.btn.btn-mantenimiento-amarillo i,
+    .btn.btn-mantenimiento-amarillo i {
+        color: inherit !important;
+    }
+
+/* =========================================
+   BADGES SI / NO - MANTENIMIENTO
+   ========================================= */
+
+.badge-mantenimiento-si {
+    background-color: #F6DDDA !important;
+    color: #98483F !important;
+    border: 1px solid #98483F;
+    font-weight: 600;
+}
+
+.badge-mantenimiento-no {
+    background-color: #DCE9DF !important;
+    color: #40694C !important;
+    border: 1px solid #40694C;
+    font-weight: 600;
+}
+
+.badge-mantenimiento-si,
+.badge-mantenimiento-no {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 0.65rem;
+    border-radius: 50rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+/* =========================================
+   BADGE AMARILLO SUAVE - LOCK-IN
+   ========================================= */
+
+.badge-mantenimiento-amarillo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 0.65rem;
+    border-radius: 50rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    background-color: #FFF0C9 !important;
+    color: #936A25 !important;
+    border: 1px solid #936A25 !important;
+}
