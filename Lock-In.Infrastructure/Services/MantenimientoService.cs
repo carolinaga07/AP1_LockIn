@@ -3,10 +3,8 @@ using Lock_In.Core.Entities;
 using Lock_In.Core.Enums;
 using Lock_In.Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
 using System.Linq.Expressions;
-using System.Text;
+
 
 namespace Lock_In.Infrastructure.Services
 {
@@ -88,6 +86,10 @@ namespace Lock_In.Infrastructure.Services
                     "Debe indicar si la reparación fue exitosa en cada casillero antes de finalizar el mantenimiento."));
             }
 
+            bool? reparacionExitosaCabecera = mantenimiento.Estado == EstadoMantenimiento.Finalizado
+                ? mantenimiento.Detalles.All(d => d.ReparacionExitosa == true)
+                : null;
+
             await using var transaccion = await contexto.Database.BeginTransactionAsync();
 
             if (mantenimiento.MantenimientoId == 0)
@@ -106,6 +108,8 @@ namespace Lock_In.Infrastructure.Services
                     mantenimiento.FechaFinalizacion ??= DateTime.UtcNow;
                 }
 
+                mantenimiento.ReparacionExitosa = reparacionExitosaCabecera;
+
                 foreach (var detalle in mantenimiento.Detalles)
                 {
                     detalle.Motivo = detalle.Motivo?.Trim();
@@ -118,6 +122,7 @@ namespace Lock_In.Infrastructure.Services
 
                 if (guardado <= 0)
                 {
+                    await transaccion.RollbackAsync();
                     return Result.Failure(new Error(
                         "Error al guardar",
                         "No se pudo registrar el mantenimiento."));
@@ -128,6 +133,7 @@ namespace Lock_In.Infrastructure.Services
                     var resultadoRehab = await RehabilitarCasillerosExitosos(contexto, mantenimiento.Detalles);
                     if (!resultadoRehab.IsSuccess)
                     {
+                        await transaccion.RollbackAsync();
                         return resultadoRehab;
                     }
                 }
@@ -166,6 +172,7 @@ namespace Lock_In.Infrastructure.Services
             }
 
             existente.Estado = mantenimiento.Estado;
+            existente.ReparacionExitosa = reparacionExitosaCabecera;
 
             if (existente.Estado == EstadoMantenimiento.Finalizado)
             {
@@ -194,6 +201,7 @@ namespace Lock_In.Infrastructure.Services
                 var resultadoRehab = await RehabilitarCasillerosExitosos(contexto, existente.Detalles);
                 if (!resultadoRehab.IsSuccess)
                 {
+                    await transaccion.RollbackAsync();
                     return resultadoRehab;
                 }
             }
@@ -232,20 +240,9 @@ namespace Lock_In.Infrastructure.Services
 
                 if (!tieneAsignacionActiva)
                 {
-                    bool llaveNoOperativa = casillero.Llave != null &&
-                        (!casillero.Llave.Activa ||
-                         casillero.Llave.Estado == EstadoLlave.Perdida ||
-                         casillero.Llave.Estado == EstadoLlave.Deteriorada);
-
-                    if (llaveNoOperativa)
-                    {
-                        return Result.Failure(new Error(
-                            "Llave no operativa",
-                            $"El casillero #{casillero.Numero} no puede rehabilitarse mientras su llave esté perdida, deteriorada o inactiva."));
-                    }
-
                     casillero.Estado = EstadoCasillero.Disponible;
                     casillero.LlaveDisponible = true;
+
                     if (casillero.Llave != null)
                     {
                         casillero.Llave.Estado = EstadoLlave.Disponible;

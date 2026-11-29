@@ -2,6 +2,8 @@
 @rendermode InteractiveServer
 @attribute [Authorize(Roles = "Administrador,Bibliotecario")]
 
+@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
 @inject MantenimientosService mantenimientosService
 @inject InspeccionesService inspeccionesService
 @inject IDbContextFactory<Contexto> contextFactory
@@ -60,14 +62,23 @@
 
                 <hr />
 
-                <h6 class="fw-bold mb-3">Agregar Casillero al Mantenimiento</h6>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0">Agregar Casillero al Mantenimiento</h6>
+
+                    @if (colaInspeccion.Count > 0)
+                    {
+                        <span class="badge bg-warning text-dark">
+                            Pendientes de inspección: @colaInspeccion.Count
+                        </span>
+                    }
+                </div>
 
                 <div class="row g-3 align-items-end">
                     <div class="col-md-3">
                         <label class="form-label">Casillero</label>
-                        <select class="form-select" @bind="nuevoDetalle.CasilleroId">
+                        <select class="form-select" @bind="casilleroSeleccionadoId">
                             <option value="0">Seleccione...</option>
-                            @foreach (var c in casillerosDisponibles)
+                            @foreach (var c in casilleros)
                             {
                                 <option value="@c.CasilleroId">#@c.Numero (@c.Estado)</option>
                             }
@@ -76,7 +87,7 @@
 
                     <div class="col-md-3">
                         <label class="form-label">Tipo de mantenimiento</label>
-                        <InputSelect class="form-select" @bind-Value="nuevoDetalle.TipoMantenimiento">
+                        <InputSelect class="form-select" @bind-Value="tipoMantenimiento">
                             @foreach (var tipo in Enum.GetValues<TipoMantenimiento>())
                             {
                                 <option value="@tipo">@tipo</option>
@@ -86,7 +97,7 @@
 
                     <div class="col-md-3">
                         <label class="form-label">Motivo</label>
-                        <input class="form-control" @bind="nuevoDetalle.Motivo" placeholder="Ej. Cerradura trabada" />
+                        <input class="form-control" @bind="motivo" placeholder="Ej. Cerradura trabada" />
                     </div>
 
                     <div class="col-md-3">
@@ -97,14 +108,18 @@
                 </div>
 
                 <div class="row g-3 mt-1">
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <label class="form-label">Descripción del trabajo</label>
-                        <input class="form-control" @bind="nuevoDetalle.DescripcionTrabajo" placeholder="Trabajo realizado o previsto" />
+                        <input class="form-control" @bind="descripcionTrabajo" placeholder="Trabajo realizado o previsto" />
                     </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label">Observaciones del detalle</label>
-                        <input class="form-control" @bind="nuevoDetalle.Observaciones" />
+                    <div class="col-md-3">
+                        <label class="form-label">Resultado</label>
+                        <select class="form-select" @bind="resultadoSeleccionado">
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="Exitoso">Exitoso</option>
+                            <option value="Fallido">Fallido</option>
+                        </select>
                     </div>
                 </div>
 
@@ -132,7 +147,7 @@
                                 <input type="checkbox"
                                        class="form-check-input"
                                        checked="@(d.ReparacionExitosa == true)"
-                                       @onchange="(e) => d.ReparacionExitosa = (bool?)e.Value" />
+                                       @onchange="@(e => d.ReparacionExitosa = e.Value is bool b ? b : false)" />
                             </TemplateColumn>
                         }
 
@@ -176,52 +191,138 @@
 </div>
 
 @code {
+    [SupplyParameterFromQuery(Name = "inspeccionId")]
+    public int? InspeccionId { get; set; }
+
     [CascadingParameter]
     private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
 
-    [SupplyParameterFromQuery]
-    public int? InspeccionId { get; set; }
+    private Mantenimientos mantenimiento = new()
+    {
+        FechaRegistro = DateTime.UtcNow,
+        Estado = EstadoMantenimiento.EnProceso,
+        Detalles = new List<DetalleMantenimientos>()
+    };
 
-    private Mantenimientos mantenimiento { get; set; } = new();
-    private DetalleMantenimientos nuevoDetalle { get; set; } = new();
-    private List<Casilleros> casilleros { get; set; } = new();
-    private bool guardando = false;
+    private List<Casilleros> casilleros = new();
+    private Queue<DetalleInspecciones> colaInspeccion = new();
+    private bool guardando;
 
     private IQueryable<DetalleMantenimientos> DetallesGrid =>
         mantenimiento.Detalles.AsQueryable();
 
-    private List<Casilleros> casillerosDisponibles =>
-        casilleros
-            .Where(c => !mantenimiento.Detalles.Any(d => d.CasilleroId == c.CasilleroId))
-            .ToList();
+    // Campos vinculados al formulario de detalle
+    private int casilleroSeleccionadoId;
+    private TipoMantenimiento tipoMantenimiento = TipoMantenimiento.Otro;
+    private string motivo = string.Empty;
+    private string descripcionTrabajo = string.Empty;
+    private string resultadoSeleccionado = "Pendiente";
+    private int? detalleInspeccionIdActual;
 
     protected override async Task OnInitializedAsync()
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
-
         casilleros = await contexto.Casilleros
             .AsNoTracking()
             .OrderBy(c => c.Numero)
             .ToListAsync();
 
-        if (InspeccionId.HasValue)
+        if (InspeccionId.HasValue && InspeccionId.Value > 0)
         {
-            var resp = await inspeccionesService.Buscar(InspeccionId.Value);
-            if (resp.IsSuccess && resp.Value != null)
-            {
-                mantenimiento.InspeccionId = resp.Value.InspeccionId;
-                foreach (var det in resp.Value.Detalles.Where(d => d.RequiereMantenimiento))
-                {
-                    mantenimiento.Detalles.Add(new DetalleMantenimientos
-                    {
-                        CasilleroId = det.CasilleroId,
-                        DetalleInspeccionId = det.DetalleId,
-                        Motivo = det.Observaciones ?? $"Condición: {det.Condicion}",
-                        ReparacionExitosa = false
-                    });
-                }
-            }
+            await CargarDesdeInspeccion(InspeccionId.Value);
         }
+    }
+
+    private async Task CargarDesdeInspeccion(int id)
+    {
+        var respInspeccion = await inspeccionesService.Buscar(id);
+        if (!respInspeccion.IsSuccess || respInspeccion.Value is null)
+        {
+            toastService.ShowError("No se encontró la inspección indicada.");
+            return;
+        }
+
+        mantenimiento.InspeccionId = respInspeccion.Value.InspeccionId;
+
+        var requeridos = respInspeccion.Value.Detalles
+            .Where(d => d.RequiereMantenimiento)
+            .ToList();
+
+        foreach (var item in requeridos)
+        {
+            colaInspeccion.Enqueue(item);
+        }
+
+        CargarSiguienteDeColaEnCampos();
+    }
+
+    private void CargarSiguienteDeColaEnCampos()
+    {
+        if (colaInspeccion.Count > 0)
+        {
+            var siguiente = colaInspeccion.Dequeue();
+            casilleroSeleccionadoId = siguiente.CasilleroId;
+            detalleInspeccionIdActual = siguiente.DetalleId;
+            tipoMantenimiento = TipoMantenimiento.Otro;
+            motivo = string.IsNullOrWhiteSpace(siguiente.Observaciones)
+                ? $"Condición: {siguiente.Condicion}"
+                : siguiente.Observaciones;
+            descripcionTrabajo = string.Empty;
+            resultadoSeleccionado = "Pendiente";
+        }
+        else
+        {
+            LimpiarCamposDetalle();
+        }
+    }
+
+    private void LimpiarCamposDetalle()
+    {
+        casilleroSeleccionadoId = 0;
+        detalleInspeccionIdActual = null;
+        tipoMantenimiento = TipoMantenimiento.Otro;
+        motivo = string.Empty;
+        descripcionTrabajo = string.Empty;
+        resultadoSeleccionado = "Pendiente";
+    }
+
+    private void AgregarDetalle()
+    {
+        if (casilleroSeleccionadoId <= 0)
+        {
+            toastService.ShowError("Seleccione un casillero.");
+            return;
+        }
+
+        if (mantenimiento.Detalles.Any(d => d.CasilleroId == casilleroSeleccionadoId))
+        {
+            toastService.ShowError("El casillero ya está agregado.");
+            return;
+        }
+
+        bool? reparacionExitosa = resultadoSeleccionado switch
+        {
+            "Exitoso" => true,
+            "Fallido" => false,
+            _ => null
+        };
+
+        mantenimiento.Detalles.Add(new DetalleMantenimientos
+        {
+            CasilleroId = casilleroSeleccionadoId,
+            DetalleInspeccionId = detalleInspeccionIdActual,
+            TipoMantenimiento = tipoMantenimiento,
+            Motivo = motivo.Trim(),
+            DescripcionTrabajo = descripcionTrabajo.Trim(),
+            ReparacionExitosa = reparacionExitosa
+        });
+
+        CargarSiguienteDeColaEnCampos();
+    }
+
+    private void EliminarDetalle(DetalleMantenimientos detalle)
+    {
+        mantenimiento.Detalles.Remove(detalle);
     }
 
     private string ObtenerNumeroCasillero(int casilleroId)
@@ -230,40 +331,7 @@
         return c != null ? $"#{c.Numero}" : "Desconocido";
     }
 
-    private void AgregarDetalle()
-    {
-        if (nuevoDetalle.CasilleroId <= 0)
-        {
-            toastService.ShowError("Seleccione un casillero.");
-            return;
-        }
-
-        if (mantenimiento.Detalles.Any(d => d.CasilleroId == nuevoDetalle.CasilleroId))
-        {
-            toastService.ShowError("El casillero ya está agregado.");
-            return;
-        }
-
-        mantenimiento.Detalles.Add(new DetalleMantenimientos
-        {
-            CasilleroId = nuevoDetalle.CasilleroId,
-            TipoMantenimiento = nuevoDetalle.TipoMantenimiento,
-            Motivo = nuevoDetalle.Motivo,
-            DescripcionTrabajo = nuevoDetalle.DescripcionTrabajo,
-            Observaciones = nuevoDetalle.Observaciones,
-            ReparacionExitosa = null
-        });
-
-        nuevoDetalle = new DetalleMantenimientos();
-    }
-
-    private void EliminarDetalle(DetalleMantenimientos detalle)
-    {
-        mantenimiento.Detalles.Remove(detalle);
-    }
-
-   
-    private async Task Guardar(EditContext editContext)
+    private async Task Guardar()
     {
         if (guardando)
             return;
@@ -272,106 +340,94 @@
 
         try
         {
-            // 1. Obtener el usuario autenticado
             if (AuthenticationStateTask == null)
             {
-                toastService.ShowError(
-                    "No se pudo obtener la autenticación.");
+                toastService.ShowError("No se pudo obtener la autenticación.");
                 return;
             }
 
             var authState = await AuthenticationStateTask;
-
-            var usuarioId = authState.User
-                .FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var usuarioId = authState.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
             if (string.IsNullOrWhiteSpace(usuarioId))
             {
-                toastService.ShowError(
-                    "No se identificó el usuario responsable.");
+                toastService.ShowError("No se identificó el usuario responsable.");
                 return;
             }
 
-            // 2. Asignar responsable antes de validar
             mantenimiento.UsuarioId = usuarioId;
 
-            // 3. Validar el modelo
-            if (!editContext.Validate())
+            if (casilleroSeleccionadoId > 0 || colaInspeccion.Count > 0)
             {
-                toastService.ShowError(
-                    "Revise los campos obligatorios del mantenimiento.");
+                toastService.ShowError("Tiene un casillero pendiente en los campos o en cola. Agréguelo antes de guardar.");
                 return;
             }
 
-            // 4. Comprobar que existan detalles
-            if (mantenimiento.Detalles == null ||
-                !mantenimiento.Detalles.Any())
+            if (mantenimiento.Detalles == null || !mantenimiento.Detalles.Any())
             {
-                toastService.ShowError(
-                    "Debe agregar al menos un casillero.");
+                toastService.ShowError("Debe agregar al menos un casillero.");
                 return;
             }
 
-            // 5. Evitar duplicados
-            if (mantenimiento.Detalles
-                .GroupBy(d => d.CasilleroId)
-                .Any(g => g.Count() > 1))
+            if (mantenimiento.Detalles.GroupBy(d => d.CasilleroId).Any(g => g.Count() > 1))
             {
-                toastService.ShowError(
-                    "No puede agregar el mismo casillero dos veces.");
+                toastService.ShowError("No puede agregar el mismo casillero dos veces.");
                 return;
             }
 
-            // 6. Validar resultados al finalizar
-            if (mantenimiento.Estado ==
-                EstadoMantenimiento.Finalizado)
+            if (mantenimiento.Estado == EstadoMantenimiento.Finalizado)
             {
-                if (mantenimiento.Detalles.Any(
-                    d => !d.ReparacionExitosa.HasValue))
+                if (mantenimiento.Detalles.Any(d => !d.ReparacionExitosa.HasValue))
                 {
-                    toastService.ShowError(
-                        "Indique si cada reparación fue exitosa.");
+                    toastService.ShowError("Indique si cada reparación fue exitosa.");
                     return;
                 }
             }
 
-            // 7. Guardar mediante el servicio
-            var resultado =
-                await mantenimientosService.Guardar(mantenimiento);
+            // Sincronizar campos obligatorios de cabecera a partir del primer detalle
+            var primerDetalle = mantenimiento.Detalles.First();
+            mantenimiento.CasilleroId = primerDetalle.CasilleroId;
+            mantenimiento.Motivo = string.IsNullOrWhiteSpace(primerDetalle.Motivo)
+                ? "Mantenimiento general"
+                : primerDetalle.Motivo;
+            mantenimiento.DescripcionTrabajo ??= primerDetalle.DescripcionTrabajo;
+
+            if (mantenimiento.Estado == EstadoMantenimiento.Finalizado)
+            {
+                mantenimiento.ReparacionExitosa = mantenimiento.Detalles.All(d => d.ReparacionExitosa == true);
+            }
+            else
+            {
+                mantenimiento.ReparacionExitosa = null;
+            }
+
+            var resultado = await mantenimientosService.Guardar(mantenimiento);
 
             if (resultado.IsSuccess)
             {
-                toastService.ShowSuccess(
-                    "Mantenimiento guardado correctamente.");
-
+                toastService.ShowSuccess("Mantenimiento agregado correctamente.");
                 navigationManager.NavigateTo("/Mantenimientos");
             }
             else
             {
-                toastService.ShowError(
-                    resultado.Error.Description);
+                toastService.ShowError(resultado.Error.Description);
             }
         }
         catch (DbUpdateException ex)
         {
             Console.Error.WriteLine(ex.ToString());
-
-            toastService.ShowError(
-                "Error de base de datos al guardar el mantenimiento.");
+            toastService.ShowError("Error de base de datos al guardar el mantenimiento.");
         }
         catch (Exception ex)
         {
             Console.Error.WriteLine(ex.ToString());
-
-            toastService.ShowError(
-                $"Error al guardar: {ex.Message}");
+            toastService.ShowError($"Error al guardar: {ex.Message}");
         }
         finally
         {
             guardando = false;
         }
     }
-
 
     private void Volver()
     {
