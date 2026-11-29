@@ -23,7 +23,7 @@ public class Contexto : IdentityDbContext<ApplicationUser>
     public DbSet<DetalleInspecciones> DetalleInspecciones { get; set; }
     public DbSet<Mantenimientos> Mantenimientos { get; set; }
     public DbSet<DetalleMantenimientos> DetalleMantenimientos { get; set; }
-
+    public DbSet<PerdidasLlaves> PerdidasLlaves { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -112,5 +112,37 @@ public class Contexto : IdentityDbContext<ApplicationUser>
                 .HasForeignKey(d => d.DetalleInspeccionId)
                 .OnDelete(DeleteBehavior.SetNull);
         });
+
+
+        modelBuilder.Entity<PerdidasLlaves>(entity =>
+        {
+            entity.HasIndex(p => p.AsignacionId)
+                .IsUnique();
+
+            entity.HasIndex(p => p.OrigenId)
+                .IsUnique();
+
+            entity.HasIndex(p => new
+            {
+                p.EstudianteId,
+                p.NumeroPerdida
+            }).IsUnique();
+
+            entity.HasOne(p => p.Asignacion)
+                .WithMany()
+                .HasForeignKey(p => p.AsignacionId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasOne(p => p.Estudiante)
+                .WithMany()
+                .HasForeignKey(p => p.EstudianteId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasOne(p => p.Llave)
+                .WithMany()
+                .HasForeignKey(p => p.LlaveId)
+                .OnDelete(DeleteBehavior.NoAction);
+        });
+
     }
 }

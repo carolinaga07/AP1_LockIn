@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129030222_MantenimientosActualizacion";
+    public override string LastMigrationId => "20261129195722_AgregarEstadoPenalizacionesRegistro";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -468,6 +468,82 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Notificaciones");
             });
 
+        modelBuilder.Entity("Lock_In.Core.Entities.PerdidasLlaves", b =>
+            {
+                var perdidaLlaveId = b.Property<int>("PerdidaLlaveId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(perdidaLlaveId);
+
+                b.Property<int>("AsignacionId")
+                    .HasColumnType("int");
+
+                b.Property<bool>("EnviadaRegistro")
+                    .HasColumnType("bit");
+
+                b.Property<int?>("EstadoRegistro")
+                    .HasColumnType("int");
+
+                b.Property<int>("EstudianteId")
+                    .HasColumnType("int");
+
+                b.Property<DateTime?>("FechaAnulacionRegistro")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime?>("FechaEnvio")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime?>("FechaPagoRegistro")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("FechaRegistro")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("IntentosEnvio")
+                    .HasColumnType("int");
+
+                b.Property<int>("LlaveId")
+                    .HasColumnType("int");
+
+                b.Property<decimal>("Monto")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<int>("NumeroPerdida")
+                    .HasColumnType("int");
+
+                b.Property<Guid>("OrigenId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int?>("PenalizacionRegistroId")
+                    .HasColumnType("int");
+
+                b.Property<DateTime?>("ProximoIntento")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime?>("UltimaConsultaRegistro")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("UltimoError")
+                    .HasMaxLength(1000)
+                    .HasColumnType("nvarchar(1000)");
+
+                b.HasKey("PerdidaLlaveId");
+
+                b.HasIndex("AsignacionId")
+                    .IsUnique();
+
+                b.HasIndex("LlaveId");
+
+                b.HasIndex("OrigenId")
+                    .IsUnique();
+
+                b.HasIndex("EstudianteId", "NumeroPerdida")
+                    .IsUnique();
+
+                b.ToTable("PerdidasLlaves");
+            });
+
         modelBuilder.Entity("Lock_In.Core.Entities.Solicitudes", b =>
             {
                 var solicitudId = b.Property<int>("SolicitudId")
@@ -867,6 +943,33 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Solicitud");
 
                 b.Navigation("Usuario");
+            });
+
+        modelBuilder.Entity("Lock_In.Core.Entities.PerdidasLlaves", b =>
+            {
+                b.HasOne("Lock_In.Core.Entities.Asignaciones", "Asignacion")
+                    .WithMany()
+                    .HasForeignKey("AsignacionId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Lock_In.Core.Entities.Estudiantes", "Estudiante")
+                    .WithMany()
+                    .HasForeignKey("EstudianteId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Lock_In.Core.Entities.Llaves", "Llave")
+                    .WithMany()
+                    .HasForeignKey("LlaveId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.Navigation("Asignacion");
+
+                b.Navigation("Estudiante");
+
+                b.Navigation("Llave");
             });
 
         modelBuilder.Entity("Lock_In.Core.Entities.Solicitudes", b =>
