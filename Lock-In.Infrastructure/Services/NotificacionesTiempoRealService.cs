@@ -1,7 +1,9 @@
-﻿
+﻿using Microsoft.Extensions.Logging;
+
 namespace Lock_In.Infrastructure.Services;
 
-public class NotificacionesTiempoRealService
+public class NotificacionesTiempoRealService(
+    ILogger<NotificacionesTiempoRealService> logger)
 {
     public event Func<string, Task>? NotificacionCreada;
 
@@ -15,7 +17,17 @@ public class NotificacionesTiempoRealService
         foreach (Func<string, Task> manejador
             in manejadores.GetInvocationList())
         {
-            await manejador(usuarioId);
+            try
+            {
+                await manejador(usuarioId);
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(
+                    ex,
+                    "Error al notificar en tiempo real al usuario {UsuarioId}",
+                    usuarioId);
+            }
         }
     }
 }

@@ -68,7 +68,7 @@ builder.Services.AddScoped<CasillerosService>();
 builder.Services.AddScoped<SolicitudesService>();
 builder.Services.AddScoped<AsignacionesService>();
 builder.Services.AddScoped<NotificacionesService>();
-builder.Services.AddScoped<NotificacionesTiempoRealService>();
+builder.Services.AddSingleton<NotificacionesTiempoRealService>();
 builder.Services.AddScoped<InspeccionesService>();
 builder.Services.AddScoped<MantenimientosService>();
 builder.Services.AddScoped<SincronizacionPenalizacionesService>();
