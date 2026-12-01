@@ -80,11 +80,14 @@ namespace Microsoft.AspNetCore.Routing
                 [FromServices] UserManager<ApplicationUser> userManager,
                 [FromServices] SignInManager<ApplicationUser> signInManager,
                 [FromServices] IAntiforgery antiforgery,
-                [FromQuery] string? username) =>
+                [FromQuery] string? username,
+                [FromForm] string? usernameForm) =>
             {
                 await antiforgery.ValidateRequestAsync(context);
 
-                var user = string.IsNullOrEmpty(username) ? null : await userManager.FindByNameAsync(username);
+                // Accept username from either query string or form data
+                var resolvedUsername = !string.IsNullOrEmpty(username) ? username : usernameForm;
+                var user = string.IsNullOrEmpty(resolvedUsername) ? null : await userManager.FindByNameAsync(resolvedUsername);
                 var optionsJson = await signInManager.MakePasskeyRequestOptionsAsync(user);
                 return TypedResults.Content(optionsJson, contentType: "application/json");
             });

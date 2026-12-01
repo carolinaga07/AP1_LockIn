@@ -2,21 +2,13 @@
 
 namespace Lock_In.Infrastructure.Services;
 
-public class NotificacionesTiempoRealService(
-    ILogger<NotificacionesTiempoRealService> logger)
+public class NotificacionesTiempoRealService()
 {
     public event Func<string, Task>? NotificacionCreada;
 
     public async Task NotificarUsuario(string usuarioId)
     {
         var manejadores = NotificacionCreada;
-
-        Console.WriteLine(
-            $"[NOTIFICACIONES] Destinatario: {usuarioId}");
-
-        Console.WriteLine(
-            $"[NOTIFICACIONES] Suscriptores: " +
-            $"{manejadores?.GetInvocationList().Length ?? 0}");
 
         if (manejadores is null)
             return;

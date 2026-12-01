@@ -1,4 +1,4 @@
-﻿const browserSupportsPasskeys =
+const browserSupportsPasskeys =
     typeof navigator.credentials !== 'undefined' &&
     typeof window.PublicKeyCredential !== 'undefined' &&
     typeof window.PublicKeyCredential.parseCreationOptionsFromJSON === 'function' &&
@@ -17,10 +17,15 @@ async function fetchWithErrorHandling(url, options = {}) {
     return response;
 }
 
-async function createCredential(headers, signal) {
+async function createCredential(tokenName, tokenValue, signal) {
+    const formData = new FormData();
+    if (tokenName && tokenValue) {
+        formData.append(tokenName, tokenValue);
+    }
+
     const optionsResponse = await fetchWithErrorHandling('/Account/PasskeyCreationOptions', {
         method: 'POST',
-        headers,
+        body: formData,
         signal,
     });
     const optionsJson = await optionsResponse.json();
@@ -28,10 +33,16 @@ async function createCredential(headers, signal) {
     return await navigator.credentials.create({ publicKey: options, signal });
 }
 
-async function requestCredential(email, mediation, headers, signal) {
-    const optionsResponse = await fetchWithErrorHandling(`/Account/PasskeyRequestOptions?username=${email}`, {
+async function requestCredential(email, mediation, tokenName, tokenValue, signal) {
+    const formData = new FormData();
+    if (tokenName && tokenValue) {
+        formData.append(tokenName, tokenValue);
+    }
+    formData.append('username', email);
+
+    const optionsResponse = await fetchWithErrorHandling('/Account/PasskeyRequestOptions', {
         method: 'POST',
-        headers,
+        body: formData,
         signal,
     });
     const optionsJson = await optionsResponse.json();
@@ -71,16 +82,12 @@ customElements.define('passkey-submit', class extends HTMLElement {
             throw new Error('Some passkey features are missing. Please update your browser.');
         }
 
-        const headers = {
-            [this.attrs.requestTokenName]: this.attrs.requestTokenValue,
-        };
-
         if (this.attrs.operation === 'Create') {
-            return await createCredential(headers, signal);
+            return await createCredential(this.attrs.requestTokenName, this.attrs.requestTokenValue, signal);
         } else if (this.attrs.operation === 'Request') {
             const email = new FormData(this.internals.form).get(this.attrs.emailName);
             const mediation = useConditionalMediation ? 'conditional' : undefined;
-            return await requestCredential(email, mediation, headers, signal);
+            return await requestCredential(email, mediation, this.attrs.requestTokenName, this.attrs.requestTokenValue, signal);
         } else {
             throw new Error(`Unknown passkey operation '${this.attrs.operation}'.`);
         }
