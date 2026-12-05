@@ -293,7 +293,27 @@
             }
             else
             {
-                mensajeSolicitud = "No se pudo registrar la solicitud";
+
+                
+                switch (resultado.Error.Code)
+                {
+                    case "CASILLERO_ASIGNADO":
+                        toastService.ShowError(
+                            "Ya tienes un casillero asignado. " +
+                            "No puedes solicitar otro mientras tengas una asignación vigente.");
+                        break;
+
+                    case "SOLICITUD_PENDIENTE":
+                        toastService.ShowError(
+                            "Ya tienes una solicitud pendiente. " +
+                            "Debes esperar a que sea procesada antes de solicitar otra.");
+                        break;
+
+                    default:
+                        toastService.ShowError(
+                            resultado.Error.Description);
+                        break;
+                }
             }
         }
         catch(Exception)

@@ -92,9 +92,9 @@
 </div>
 
 @code {
+   
     [CascadingParameter]
     private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
-
     private List<Notificaciones> notificaciones = new();
     private string? usuarioId;
     private int cantidadNoLeidas;
@@ -103,15 +103,36 @@
     protected override async Task OnInitializedAsync()
     {
         if (AuthenticationStateTask is null)
+        {
+            Console.WriteLine(
+                "[Notificaciones] AuthenticationStateTask es NULL.");
+
             return;
+        }
 
         var estado = await AuthenticationStateTask;
+
+        if (estado.User.Identity?.IsAuthenticated != true)
+        {
+            Console.WriteLine(
+                "[Notificaciones] Usuario no autenticado.");
+
+            return;
+        }
 
         usuarioId = estado.User.FindFirstValue(
             ClaimTypes.NameIdentifier);
 
         if (string.IsNullOrWhiteSpace(usuarioId))
+        {
+            Console.WriteLine(
+                "[Notificaciones] No se encontró el UsuarioId.");
+
             return;
+        }
+
+        Console.WriteLine(
+            "[Notificaciones] Usuario autenticado correctamente.");
 
         tiempoRealService.NotificacionCreada += RecibirNotificacion;
 
@@ -120,26 +141,37 @@
 
     private async Task RecibirNotificacion(string destinatarioId)
     {
-        if (usuarioId != destinatarioId)
-            return;
 
+        if (usuarioId != destinatarioId)
+        {
+            return;
+        }
         await InvokeAsync(async () =>
         {
             await CargarNotificaciones();
             StateHasChanged();
         });
     }
-
     private async Task CargarNotificaciones()
     {
-        if (string.IsNullOrEmpty(usuarioId))
+        if (string.IsNullOrWhiteSpace(usuarioId))
+        {
             return;
+        }
 
-        notificaciones =
-            await notificacionesService.ObtenerPorUsuario(usuarioId);
+        try
+        {
+            notificaciones =
+                await notificacionesService.ObtenerPorUsuario(usuarioId);
 
-        cantidadNoLeidas =
-            await notificacionesService.ContarNoLeidas(usuarioId);
+            cantidadNoLeidas =
+                await notificacionesService.ContarNoLeidas(usuarioId);
+
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($" Error al cargar: {ex}");
+        }
     }
 
     private async Task Alternar()

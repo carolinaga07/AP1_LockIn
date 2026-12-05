@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="@Assets["Lock-In.styles.css"]" />
     <ImportMap />
     <link rel="icon" type="image/png" href="favicon.png" />
-    <HeadOutlet />
+    <HeadOutlet @rendermode="RenderModeForPage" />
 </head>
 
 <body>
@@ -23,20 +23,22 @@
     <script src="@Assets["Components/Account/Shared/PasskeySubmit.razor.js"]" type="module"></script>
     <script src="@Assets["lib/bootstrap/dist/js/bootstrap.bundle.min.js"]"></script>
     <script>
-        window.abrirModalBootstrap = function(modalId) {
+        Reflect.set(window, "abrirModalBootstrap", function(modalId = "") {
             const elemento = document.getElementById(modalId);
+            const bootstrap = Reflect.get(window, "bootstrap");
             const modal = bootstrap.Modal.getOrCreateInstance(elemento);
             modal.show();
-        };
+        });
 
-        window.cerrarModalBootstrap = function(modalId){
+        Reflect.set(window, "cerrarModalBootstrap", function(modalId = "") {
             const elemento = document.getElementById(modalId);
+            const bootstrap = Reflect.get(window, "bootstrap");
             const modal = bootstrap.Modal.getInstance(elemento);
 
             if (modal) {
                 modal.hide();
             }
-        };
+        });
     </script>
     <script src="_content/Blazor.Bootstrap/blazor.bootstrap.js"></script>
 </body>
