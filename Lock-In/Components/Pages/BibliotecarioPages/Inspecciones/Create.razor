@@ -278,7 +278,7 @@
 
             // 3. Validar el formulario
 
-            if (!editContext.Validate())
+            if ( await editContext.ValidateAsync())
             {
                 toastService.ShowError(
                     "Revise los campos obligatorios de la inspección.");

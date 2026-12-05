@@ -4,11 +4,20 @@ using Lock_In.Core.Enums;
 using Lock_In.Infrastructure.Services;
 using LockinTest.Helpers;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace LockinTest.Services;
 
 public class AsignacionesServiceTests
 {
+    private static AsignacionesService CrearServicio(
+        IDbContextFactory<Lock_In.Infrastructure.Context.Contexto> factory)
+    {
+        var tiempoReal = new NotificacionesTiempoRealService();
+
+        return new AsignacionesService(factory, tiempoReal);
+    }
+
     [Fact]
     public async Task EntregarLlave_AsignacionPendiente_ActivaAsignacion()
     {
@@ -81,7 +90,7 @@ public class AsignacionesServiceTests
             llaveId = llave.LlaveId;
         }
 
-        var servicio = new AsignacionesService(factory);
+        var servicio = CrearServicio(factory);
 
         // Act
         var resultado = await servicio.EntregarLlave(asignacionId);
@@ -198,7 +207,7 @@ public class AsignacionesServiceTests
             llaveId = llave.LlaveId;
         }
 
-        var servicio = new AsignacionesService(factory);
+        var servicio = CrearServicio(factory);
 
         // Act
         var resultado = await servicio.EntregarLlave(asignacionId);
@@ -317,7 +326,7 @@ public class AsignacionesServiceTests
             llaveId = llave.LlaveId;
         }
 
-        var servicio = new AsignacionesService(factory);
+        var servicio = CrearServicio(factory);
 
         // Act
         var resultado = await servicio.FinalizarAsignacion(
@@ -441,7 +450,7 @@ public class AsignacionesServiceTests
             llaveId = llave.LlaveId;
         }
 
-        var servicio = new AsignacionesService(factory);
+        var servicio = CrearServicio(factory);
 
         // Act
         var resultado = await servicio.FinalizarAsignacion(
@@ -568,7 +577,7 @@ public class AsignacionesServiceTests
             llaveId = llave.LlaveId;
         }
 
-        var servicio = new AsignacionesService(factory);
+        var servicio = CrearServicio(factory);
 
         // Act
         var resultado = await servicio.FinalizarAsignacion(
@@ -650,7 +659,7 @@ public class AsignacionesServiceTests
             estudianteId = estudiante.EstudianteId;
         }
 
-        var servicio = new AsignacionesService(factory);
+        var servicio = CrearServicio(factory);
 
         // Act
         var cantidadPerdidas =
@@ -754,7 +763,7 @@ public class AsignacionesServiceTests
             estudianteId = estudiante.EstudianteId;
         }
 
-        var servicio = new AsignacionesService(factory);
+        var servicio = CrearServicio(factory);
 
         // Act
         var cantidadPerdidas =
@@ -867,7 +876,7 @@ public class AsignacionesServiceTests
             }
         }
 
-        var servicio = new AsignacionesService(factory);
+        var servicio = CrearServicio(factory);
 
         // Act
         var cantidadPerdidas =
@@ -979,7 +988,7 @@ public class AsignacionesServiceTests
             }
         }
 
-        var servicio = new AsignacionesService(factory);
+        var servicio = CrearServicio(factory);
 
         // Act
         var cantidadPerdidas =
@@ -1072,7 +1081,7 @@ public class AsignacionesServiceTests
             llaveId = llave.LlaveId;
         }
 
-        var servicio = new AsignacionesService(factory);
+        var servicio = CrearServicio(factory);
 
         // Act
         var resultado = await servicio.FinalizarAsignacion(
@@ -1188,7 +1197,7 @@ public class AsignacionesServiceTests
             llaveId = llave.LlaveId;
         }
 
-        var servicio = new AsignacionesService(factory);
+        var servicio = CrearServicio(factory);
 
         // Intentar activar directamente mediante Guardar.
         var modificacion = new Asignaciones
@@ -1314,7 +1323,7 @@ public class AsignacionesServiceTests
             llaveId = llave.LlaveId;
         }
 
-        var servicio = new AsignacionesService(factory);
+        var servicio = CrearServicio(factory);
 
         // Act: intentar finalizar por segunda vez,
         // indicando que ahora la llave está perdida.
@@ -1372,7 +1381,7 @@ public class AsignacionesServiceTests
         await using var factory =
             await TestDbContextFactory.CreateAsync();
 
-        var servicio = new AsignacionesService(factory);
+        var servicio = CrearServicio(factory);
 
         // No existe ninguna asignación con este identificador.
         int asignacionIdInexistente = 99999;
@@ -1471,7 +1480,7 @@ public class AsignacionesServiceTests
             llaveId = llave.LlaveId;
         }
 
-        var servicio = new AsignacionesService(factory);
+        var servicio = CrearServicio(factory);
 
         // Act: intentar finalizar usando un estado inválido.
         var resultado = await servicio.FinalizarAsignacion(
@@ -1526,7 +1535,7 @@ public class AsignacionesServiceTests
         await using var factory =
             await TestDbContextFactory.CreateAsync();
 
-        var servicio = new AsignacionesService(factory);
+        var servicio = CrearServicio(factory);
 
         int asignacionIdInexistente = 99999;
 
@@ -1626,7 +1635,7 @@ public class AsignacionesServiceTests
             asignacionId = asignacion.AsignacionId;
         }
 
-        var servicio = new AsignacionesService(factory);
+        var servicio = CrearServicio(factory);
 
         // Act
         var resultado = await servicio.Buscar(asignacionId);
@@ -1689,7 +1698,7 @@ public class AsignacionesServiceTests
         await using var factory =
             await TestDbContextFactory.CreateAsync();
 
-        var servicio = new AsignacionesService(factory);
+        var servicio = CrearServicio(factory);
 
         int asignacionIdInexistente = 99999;
 
@@ -1804,7 +1813,7 @@ public class AsignacionesServiceTests
             }
         }
 
-        var servicio = new AsignacionesService(factory);
+        var servicio = CrearServicio(factory);
 
         // Act: obtener únicamente asignaciones activas.
         var resultado = await servicio.GetList(
@@ -1910,7 +1919,7 @@ public class AsignacionesServiceTests
             }
         }
 
-        var servicio = new AsignacionesService(factory);
+        var servicio = CrearServicio(factory);
 
         // Act
         var resultado = await servicio.GetList(a => true);
@@ -2020,7 +2029,7 @@ public class AsignacionesServiceTests
             solicitudId = solicitud.SolicitudId;
         }
 
-        var servicio = new AsignacionesService(factory);
+        var servicio = CrearServicio(factory);
 
         // Act
         var resultado = await servicio.Eliminar(asignacionId);

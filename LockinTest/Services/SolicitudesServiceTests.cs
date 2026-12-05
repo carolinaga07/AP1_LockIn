@@ -139,7 +139,8 @@ public class SolicitudesServiceTests
         });
 
         // Assert
-        Assert.True(resultado.IsSuccess);
+        Assert.False(resultado.IsSuccess);
+        Assert.Equal("SOLICITUD_PENDIENTE", resultado.Error.Code);
 
         await using var verificacion = factory.CreateDbContext();
 
@@ -246,7 +247,8 @@ public class SolicitudesServiceTests
         });
 
         // Assert
-        Assert.True(resultado.IsSuccess);
+        Assert.False(resultado.IsSuccess);
+        Assert.Equal("CASILLERO_ASIGNADO", resultado.Error.Code);
 
         await using var verificacion = factory.CreateDbContext();
 
