@@ -94,7 +94,7 @@ public class CasillerosService(IDbContextFactory<Contexto> contextFactory) : ISe
                 case EstadoCasillero.Inaccesible:
                     {
                         casillero.LlaveDisponible = false;
-                        if(casillero.MotivoInaccesibilidad == "Llave Pérdida")
+                        if(casillero.MotivoInaccesibilidad == "Llave Perdida")
                         {
                             llave.Estado = EstadoLlave.Perdida;
                             llave.Activa = false;
