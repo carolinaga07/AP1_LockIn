@@ -7,7 +7,10 @@ using Lock_In.Infrastructure.Context;
 using System.Data;
 
 namespace Lock_In.Infrastructure.Services;
-    public class AsignacionesService(IDbContextFactory<Contexto> contextFactory) : IServiceResult<Asignaciones, int>
+    public class AsignacionesService(
+        IDbContextFactory<Contexto> contextFactory,
+         NotificacionesTiempoRealService tiempoRealService) 
+    : IServiceResult<Asignaciones, int>
     {
 
     public async Task<Result> Guardar(Asignaciones asignacion)
@@ -162,6 +165,7 @@ namespace Lock_In.Infrastructure.Services;
             var asignacion = await contexto.Asignaciones
                 .Include(a => a.Casillero)
                 .Include(a => a.Llave)
+                .Include(a => a.Estudiante)
                 .FirstOrDefaultAsync(a =>
                     a.AsignacionId == asignacionId);
 
@@ -297,10 +301,49 @@ namespace Lock_In.Infrastructure.Services;
 
                     break;
             }
+            if (asignacion.Estudiante is null ||
+    string.IsNullOrWhiteSpace(
+        asignacion.Estudiante.ApplicationUserId))
+            {
+                return Result.Failure(new Error(
+                    "ESTUDIANTE_NO_ENCONTRADO",
+                    "No se encontró el usuario asociado a la asignación."));
+            }
 
+            var usuarioEstudianteId =
+                asignacion.Estudiante.ApplicationUserId;
+
+            var notificacion = new Notificaciones
+            {
+                UsuarioId = usuarioEstudianteId,
+                Titulo = "Asignación finalizada",
+                Mensaje =
+                    $"Tu asignación del casillero " +
+                    $"Fila {asignacion.Casillero.Fila} - " +
+                    $"N.º {asignacion.Casillero.Numero} " +
+                    "ha sido finalizada. " +
+                    "Ya puedes solicitar otro casillero disponible.",
+                Fecha = DateTime.UtcNow,
+                Leida = false,
+                Url = "/"
+            };
+
+            contexto.Notificaciones.Add(notificacion);
             await contexto.SaveChangesAsync();
 
             await transaccion.CommitAsync();
+
+            try
+            {
+                await tiempoRealService.NotificarUsuario(
+                    usuarioEstudianteId);
+            }
+            catch (Exception)
+            {
+                // La asignación ya fue finalizada y confirmada.
+                // Un fallo en el aviso en tiempo real no debe
+                // revertir la operación.
+            }
 
             return Result.Success();
         }

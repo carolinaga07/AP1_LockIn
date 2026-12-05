@@ -33,14 +33,16 @@ public class SolicitudesService(
 
         if (tienePendiente)
         {
-            return Result.Success(false);
+            return Result.Failure(new Error("SOLICITUD_PENDIENTE",
+            "Ya tienes una solicitud pendiente. Debes esperar a que sea procesada antes de realizar otra."));
         }
         bool tieneAsignacion = await contexto.Asignaciones
             .AnyAsync(a => a.EstudianteId == solicitud.EstudianteId && a.Estado != EstadoAsignacion.Finalizada);
 
         if (tieneAsignacion)
         {
-            return Result.Success(false);
+            return Result.Failure(new Error("CASILLERO_ASIGNADO",
+                        "Ya tienes un casillero asignado. No puedes solicitar otro mientras tengas una asignación vigente."));
         }
 
         bool casilleroDisponible = await contexto.Casilleros
@@ -496,6 +498,7 @@ public class SolicitudesService(
     }
 
 
+
     private async Task NotificarEnTiempoReal(string usuarioId)
     {
         try
@@ -504,8 +507,7 @@ public class SolicitudesService(
         }
         catch (Exception ex)
         {
-            Console.WriteLine(
-                $"Error al enviar notificación en tiempo real: {ex.Message}");
+            Console.WriteLine($"Error al publicar evento: {ex}");
         }
     }
 

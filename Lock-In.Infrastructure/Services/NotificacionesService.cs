@@ -8,9 +8,11 @@ using Lock_In.Infrastructure.Context;
 namespace Lock_In.Infrastructure.Services;
 
 public class NotificacionesService(
-    IDbContextFactory<Contexto> contextFactory
+    IDbContextFactory<Contexto> contextFactory,
+    NotificacionesTiempoRealService tiempoRealService
 ) : IServiceResult<Notificaciones, int>
 {
+
     public async Task<Result> Guardar(Notificaciones notificacion)
     {
         await using var contexto =
@@ -28,10 +30,14 @@ public class NotificacionesService(
 
         if (!usuarioExiste)
         {
-            return Result.Failure(new Error("USUARIO_NO_EXISTE","El destinatario no existe."));
+            return Result.Failure(
+                new Error("USUARIO_NO_EXISTE",
+                    "El destinatario no existe."));
         }
 
-        if (notificacion.NotificacionId == 0)
+        bool esNueva = notificacion.NotificacionId == 0;
+
+        if (esNueva)
         {
             contexto.Notificaciones.Add(new Notificaciones
             {
@@ -53,7 +59,9 @@ public class NotificacionesService(
 
             if (existente is null)
             {
-                return Result.Failure( new Error("NOTIFICACION_NO_ENCONTRADA","La notificación no existe."));
+                return Result.Failure(
+                    new Error("NOTIFICACION_NO_ENCONTRADA",
+                        "La notificación no existe."));
             }
 
             existente.Leida = notificacion.Leida;
@@ -61,8 +69,31 @@ public class NotificacionesService(
 
         var guardado = await contexto.SaveChangesAsync();
 
-        return guardado > 0 ? Result.Success() : Result.Failure(new Error("ERROR_GUARDADO","No se guardaron los cambios."));
+        if (guardado <= 0)
+        {
+            return Result.Failure(
+                new Error("ERROR_GUARDADO",
+                    "No se guardaron los cambios."));
+        }
+
+        if (esNueva)
+        {
+            try
+            {
+                await tiempoRealService.NotificarUsuario(
+                    notificacion.UsuarioId);
+
+                Console.WriteLine("Publicación del evento finalizada.");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine( $"Error al publicar evento: {ex}");
+            }
+        }
+
+        return Result.Success();
     }
+
 
     public async Task<Result<Notificaciones?>> Buscar(int id)
     {
