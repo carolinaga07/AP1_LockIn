@@ -1,3 +1,4 @@
+using ApexCharts;
 using Lock_In.BackgroundServices;
 using Lock_In.Components;
 using Lock_In.Components.Account;
@@ -75,6 +76,8 @@ builder.Services.AddScoped<SincronizacionPenalizacionesService>();
 builder.Services.AddHostedService<SincronizacionPenalizacionesWorker>();
 builder.Services.AddScoped<SincronizacionEstadosPenalizacionesService>();
 builder.Services.AddScoped<PenalizacionesService>();
+builder.Services.AddScoped<ReportesService>();
+builder.Services.AddApexCharts();
 builder.Services.AddBlazorBootstrap();
 
 

@@ -50,7 +50,7 @@ public sealed class SincronizacionPenalizacionesService
                 {
                     OrigenId = perdida.OrigenId,
                     Matricula = perdida.Estudiante.Matricula,
-                    Motivo = "Pérdida de llave de casillero",
+                    Motivo = "Perdida de llave de casillero",
                     NumeroPerdida = perdida.NumeroPerdida,
                     Monto = perdida.Monto,
                     Moneda = "DOP"

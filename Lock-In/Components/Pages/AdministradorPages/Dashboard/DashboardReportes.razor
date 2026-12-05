@@ -1,0 +1,416 @@
+﻿@page "/Reportes/Dashboard"
+@using ApexCharts
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Lock_In.Core.DTO
+@using Lock_In.Infrastructure.Services
+@rendermode InteractiveServer
+@inject ReportesService ReportesService
+
+<PageTitle>Dashboard de Reportes</PageTitle>
+
+<div class="container">
+    <div class="card shadow-lg">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h5 class="card-title m-0">
+                Dashboard de Reportes - Lock-In
+            </h5>
+
+            @* Selector de mes *@
+            <div class="d-flex align-items-center gap-2">
+                <label class="col-form-label m-0 text-white"><strong>Mes:</strong></label>
+                <InputSelect class="form-select w-auto pe-5"
+                             @bind-Value="_mesSeleccionado"
+                             @bind-Value:after="CargarReporteAsync">
+                    <option value="0">Todos los meses</option>
+                    <option value="1">Enero</option>
+                    <option value="2">Febrero</option>
+                    <option value="3">Marzo</option>
+                    <option value="4">Abril</option>
+                    <option value="5">Mayo</option>
+                    <option value="6">Junio</option>
+                    <option value="7">Julio</option>
+                    <option value="8">Agosto</option>
+                    <option value="9">Septiembre</option>
+                    <option value="10">Octubre</option>
+                    <option value="11">Noviembre</option>
+                    <option value="12">Diciembre</option>
+                </InputSelect>
+            </div>
+        </div>
+
+        <div class="card-body">
+            @if (_cargando)
+            {
+                <div class="alert alert-info mb-0">
+                    Cargando m&eacute;tricas del reporte...
+                </div>
+            }
+            else if (!string.IsNullOrWhiteSpace(_mensajeError))
+            {
+                <div class="alert alert-danger mb-0">
+                    @_mensajeError
+                </div>
+            }
+            else if (_reporte is not null)
+            {
+                @* Acápite 1: Solicitudes Préstamo *@
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3" style="color: var(--lock-primary);">
+                        Solicitudes Pr&eacute;stamo
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-4">
+                            <div class="card h-100" style="background-color: #E7F3EC; border-color: #9CC7AE;">
+                                <div class="card-body d-flex flex-column justify-content-between py-3 px-4" style="color: #26543B;">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-check-circle fs-6"></i>
+                                        <span class="fw-semibold">Aprobadas</span>
+                                    </div>
+                                    <div class="fs-2 fw-bold my-2">@_reporte.Kpis.SolicitudesAprobadas</div>
+                                    <small style="color: #3D6E53;">Solicitudes autorizadas</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <div class="card h-100" style="background-color: #FBEAE8; border-color: #E3ABA6;">
+                                <div class="card-body d-flex flex-column justify-content-between py-3 px-4" style="color: #7D2C27;">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-x-circle fs-6"></i>
+                                        <span class="fw-semibold">Rechazadas</span>
+                                    </div>
+                                    <div class="fs-2 fw-bold my-2">@_reporte.Kpis.SolicitudesRechazadas</div>
+                                    <small style="color: #96413C;">Solicitudes denegadas</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <div class="card h-100" style="background-color: #E9EEF5; border-color: #B4C4D8;">
+                                <div class="card-body d-flex flex-column justify-content-between py-3 px-4" style="color: #1D3557;">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-slash-circle fs-6"></i>
+                                        <span class="fw-semibold">Canceladas</span>
+                                    </div>
+                                    <div class="fs-2 fw-bold my-2">@_reporte.Kpis.SolicitudesCanceladas</div>
+                                    <small style="color: #3B5578;">Solicitudes anuladas</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @* Acápite 2: Situación de los Casilleros *@
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3" style="color: var(--lock-primary);">
+                        Situaci&oacute;n de los Casilleros
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-4">
+                            <div class="card h-100" style="background-color: #ECEEFB; border-color: #BAC1EC;">
+                                <div class="card-body d-flex flex-column justify-content-between py-3 px-4" style="color: #2E357A;">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-clipboard-check fs-6"></i>
+                                        <span class="fw-semibold">Inspecciones</span>
+                                    </div>
+                                    <div class="fs-2 fw-bold my-2">@_reporte.Kpis.TotalInspecciones</div>
+                                    <small style="color: #454D96;">Revisiones registradas</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <div class="card h-100" style="background-color: #FDF4E2; border-color: #EBD098;">
+                                <div class="card-body d-flex flex-column justify-content-between py-3 px-4" style="color: #7A5614;">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-tools fs-6"></i>
+                                        <span class="fw-semibold">Mantenimientos</span>
+                                    </div>
+                                    <div class="fs-2 fw-bold my-2">@_reporte.Kpis.TotalMantenimientos</div>
+                                    <small style="color: #946B20;">Intervenciones y ajustes</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <div class="card h-100" style="background-color: #E7F3EC; border-color: #9CC7AE;">
+                                <div class="card-body d-flex flex-column justify-content-between py-3 px-4" style="color: #26543B;">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-key fs-6"></i>
+                                        <span class="fw-semibold">Llaves Disp.</span>
+                                    </div>
+                                    <div class="fs-2 fw-bold my-2">@_reporte.Kpis.LlavesDisponibles</div>
+                                    <small style="color: #3D6E53;">Listas para asignaci&oacute;n</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @* Gráficos de movimientos y estados *@
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-lg-8">
+                        <div class="card h-100 border">
+                            <div class="card-header">
+                                <strong>Movimientos Mensuales (@NombreMesSeleccionado() - @_anioActual)</strong>
+                            </div>
+                            <div class="card-body">
+                                @if (_movimientosFiltrados.Count > 0)
+                                {
+                                    <ApexChart @key="@($"mensual-{_renderVersion}")"
+                                               TItem="MovimientoMensualDto"
+                                               Options="_opcionesMensual">
+                                        <ApexPointSeries TItem="MovimientoMensualDto"
+                                                         Items="_movimientosFiltrados"
+                                                         Name="Aprobadas"
+                                                         SeriesType="SeriesType.Bar"
+                                                         XValue="@(m => m.NombreMes)"
+                                                         YValue="@(m => m.SolicitudesAprobadas)" />
+                                        <ApexPointSeries TItem="MovimientoMensualDto"
+                                                         Items="_movimientosFiltrados"
+                                                         Name="Rechazadas"
+                                                         SeriesType="SeriesType.Bar"
+                                                         XValue="@(m => m.NombreMes)"
+                                                         YValue="@(m => m.SolicitudesRechazadas)" />
+                                        <ApexPointSeries TItem="MovimientoMensualDto"
+                                                         Items="_movimientosFiltrados"
+                                                         Name="Canceladas"
+                                                         SeriesType="SeriesType.Bar"
+                                                         XValue="@(m => m.NombreMes)"
+                                                         YValue="@(m => m.SolicitudesCanceladas)" />
+                                        <ApexPointSeries TItem="MovimientoMensualDto"
+                                                         Items="_movimientosFiltrados"
+                                                         Name="Inspecciones"
+                                                         SeriesType="SeriesType.Line"
+                                                         XValue="@(m => m.NombreMes)"
+                                                         YValue="@(m => m.Inspecciones)" />
+                                        <ApexPointSeries TItem="MovimientoMensualDto"
+                                                         Items="_movimientosFiltrados"
+                                                         Name="Mantenimientos"
+                                                         SeriesType="SeriesType.Line"
+                                                         XValue="@(m => m.NombreMes)"
+                                                         YValue="@(m => m.Mantenimientos)" />
+                                    </ApexChart>
+                                }
+                                else
+                                {
+                                    <div class="text-center py-4" style="color: var(--lock-text-muted);">
+                                        No hay movimientos registrados para el filtro seleccionado.
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-lg-4 d-flex flex-column gap-3">
+                        <div class="card border flex-fill">
+                            <div class="card-header">
+                                <strong>Estado de Casilleros</strong>
+                            </div>
+                            <div class="card-body d-flex align-items-center justify-content-center">
+                                @if (_estadoCasillerosActivos.Count > 0)
+                                {
+                                    <ApexChart @key="@($"casilleros-{_renderVersion}")"
+                                               TItem="DistribucionEstadoDto"
+                                               Options="_opcionesCasilleros">
+                                        <ApexPointSeries TItem="DistribucionEstadoDto"
+                                                         Items="_estadoCasillerosActivos"
+                                                         Name="Casilleros"
+                                                         SeriesType="SeriesType.Donut"
+                                                         XValue="@(e => e.Etiqueta)"
+                                                         YValue="@(e => e.Cantidad)" />
+                                    </ApexChart>
+                                }
+                                else
+                                {
+                                    <div class="text-center py-4" style="color: var(--lock-text-muted);">
+                                        No hay cantidades registradas para el estado de casilleros.
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="card border flex-fill">
+                            <div class="card-header">
+                                <strong>Estado de Llaves</strong>
+                            </div>
+                            <div class="card-body d-flex align-items-center justify-content-center">
+                                @if (_estadoLlavesActivos.Count > 0)
+                                {
+                                    <ApexChart @key="@($"llaves-{_renderVersion}")"
+                                               TItem="DistribucionEstadoDto"
+                                               Options="_opcionesLlaves">
+                                        <ApexPointSeries TItem="DistribucionEstadoDto"
+                                                         Items="_estadoLlavesActivos"
+                                                         Name="Llaves"
+                                                         SeriesType="SeriesType.Donut"
+                                                         XValue="@(e => e.Etiqueta)"
+                                                         YValue="@(e => e.Cantidad)" />
+                                    </ApexChart>
+                                }
+                                else
+                                {
+                                    <div class="text-center py-4" style="color: var(--lock-text-muted);">
+                                        No hay cantidades registradas para el estado de llaves.
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @* Casilleros Destacados con QuickGrid *@
+                <div class="card border mb-0">
+                    <div class="card-header">
+                        <strong>Casilleros M&aacute;s Utilizados</strong>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            @if (_destacadosQueryable is not null)
+                            {
+                                <div class="lock-table-scroll">
+                                    <QuickGrid Items="@_destacadosQueryable"
+                                               Class="table table-hover align-middle text-center mb-0 lock-grid-azul">
+                                        <PropertyColumn Property="@(d => d.NumeroCasillero)" Title="# Casillero" Sortable="true" />
+                                        <PropertyColumn Property="@(d => d.Fila)" Title="Fila" Sortable="true" />
+                                        <TemplateColumn Title="Estado" SortBy="@(GridSort<CasilleroDestacadoDto>.ByAscending(d => d.EstadoActual))">
+                                            <span class="@ObtenerClaseEstado(context.EstadoActual)">
+                                                @context.EstadoActual
+                                            </span>
+                                        </TemplateColumn>
+                                        <PropertyColumn Property="@(d => d.TotalSolicitudes)" Title="Solicitudes" Sortable="true" />
+                                    </QuickGrid>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @* Resumen inferior *@
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <label>
+                <strong>Casilleros Disponibles:</strong>
+                @(_reporte?.Kpis.CasillerosDisponibles ?? 0)
+            </label>
+            <label>
+                <strong>Llaves Pérdidas:</strong>
+                @(_reporte?.Kpis.LlavesPerdidas ?? 0)
+            </label>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ReporteGeneralDto? _reporte;
+    private List<MovimientoMensualDto> _movimientosFiltrados = [];
+    private List<DistribucionEstadoDto> _estadoCasillerosActivos = [];
+    private List<DistribucionEstadoDto> _estadoLlavesActivos = [];
+    private IQueryable<CasilleroDestacadoDto>? _destacadosQueryable;
+    private bool _cargando = true;
+    private string? _mensajeError;
+    private int _mesSeleccionado = DateTime.UtcNow.Month;
+    private int _renderVersion;
+    private readonly int _anioActual = DateTime.UtcNow.Year;
+
+    private ApexChartOptions<MovimientoMensualDto> _opcionesMensual = new();
+    private ApexChartOptions<DistribucionEstadoDto> _opcionesCasilleros = new();
+    private ApexChartOptions<DistribucionEstadoDto> _opcionesLlaves = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        ConfigurarOpciones();
+        await CargarReporteAsync();
+    }
+
+    private void ConfigurarOpciones()
+    {
+        _opcionesMensual = new ApexChartOptions<MovimientoMensualDto>
+        {
+            Chart = new Chart
+            {
+                Toolbar = new Toolbar { Show = true }
+            },
+            Stroke = new Stroke
+            {
+                Width = new Size(2),
+                Curve = Curve.Smooth
+            },
+            Colors = ["#2E7D5B", "#B13530", "#103965", "#444EAA", "#EDBD60"]
+        };
+
+        _opcionesCasilleros = new ApexChartOptions<DistribucionEstadoDto>
+        {
+            Colors = ["#2E7D5B", "#444EAA", "#EDBD60", "#B13530", "#103965"]
+        };
+
+        _opcionesLlaves = new ApexChartOptions<DistribucionEstadoDto>
+        {
+            Colors = ["#2E7D5B", "#444EAA", "#EDBD60", "#B13530", "#103965"]
+        };
+    }
+
+    private string NombreMesSeleccionado() => _mesSeleccionado switch
+    {
+        1 => "Enero",
+        2 => "Febrero",
+        3 => "Marzo",
+        4 => "Abril",
+        5 => "Mayo",
+        6 => "Junio",
+        7 => "Julio",
+        8 => "Agosto",
+        9 => "Septiembre",
+        10 => "Octubre",
+        11 => "Noviembre",
+        12 => "Diciembre",
+        _ => "Todos los meses"
+    };
+
+    private async Task CargarReporteAsync()
+    {
+        _cargando = true;
+        _mensajeError = null;
+
+        var resultado = await ReportesService.ObtenerReporteGeneralAsync(_anioActual);
+
+        if (resultado.IsSuccess && resultado.Value != null)
+        {
+            _reporte = resultado.Value;
+            _movimientosFiltrados = _mesSeleccionado == 0
+                ? _reporte.MovimientosPorMes.ToList()
+                : _reporte.MovimientosPorMes.Where(m => m.Mes == _mesSeleccionado).ToList();
+
+            _estadoCasillerosActivos = _reporte.EstadoCasilleros?
+                .Where(e => e.Cantidad > 0)
+                .ToList() ?? [];
+
+            _estadoLlavesActivos = _reporte.EstadoLlaves?
+                .Where(e => e.Cantidad > 0)
+                .ToList() ?? [];
+
+            _destacadosQueryable = _reporte.CasillerosDestacados.AsQueryable();
+            _renderVersion++;
+        }
+        else
+        {
+            _mensajeError = resultado.Error.ToString();
+            _reporte = null;
+            _movimientosFiltrados = [];
+            _estadoCasillerosActivos = [];
+            _estadoLlavesActivos = [];
+            _destacadosQueryable = null;
+        }
+
+        _cargando = false;
+    }
+
+    private static string ObtenerClaseEstado(string? estado) => estado?.Trim().ToLowerInvariant() switch
+    {
+        "disponible" => "badge-estado-pill badge-estado-disponible",
+        "inaccesible" => "badge-estado-pill badge-estado-inaccesible",
+        "ocupado" or "no disponible" => "badge-estado-pill badge-estado-ocupado",
+        _ => "badge-estado-pill badge-estado-ocupado"
+    };
+}

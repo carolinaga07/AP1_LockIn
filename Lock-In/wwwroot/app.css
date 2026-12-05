@@ -311,6 +311,11 @@ h1, h2, h3, h4, h5, h6 {
     background-color: #F0F2FA;
 }
 
+.lock-table-scroll {
+    max-height: 420px;
+    min-height: auto;
+    overflow-y: auto;
+}
 
 /* =========================================
    MODALES
@@ -1931,3 +1936,47 @@ a.btn.btn-mantenimiento-amarillo,
     color: #936A25 !important;
     border: 1px solid #936A25 !important;
 }
+
+/* =========================================
+   Reportes
+   ========================================= */
+.badge-estado-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.3rem 0.7rem;
+    border-radius: 0.45rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.badge-estado-disponible {
+    background-color: #DCE9DF;
+    color: #40694C;
+}
+
+.badge-estado-inaccesible {
+    background-color: #FFF0C9;
+    color: #936A25;
+}
+
+.badge-estado-ocupado {
+    background-color: #F6DDDA;
+    color: #98483F;
+}
+
+.lock-table-scroll table.lock-grid-azul thead th {
+    background: #444EAA !important;
+    background-color: #444EAA !important;
+    color: #FFFFFF !important;
+    border-bottom: 2px solid #343E91 !important;
+}
+
+    .lock-table-scroll table.lock-grid-azul thead th .col-title,
+    .lock-table-scroll table.lock-grid-azul thead th .col-title-text,
+    .lock-table-scroll table.lock-grid-azul thead th button,
+    .lock-table-scroll table.lock-grid-azul thead th a {
+        color: #FFFFFF !important;
+    }
