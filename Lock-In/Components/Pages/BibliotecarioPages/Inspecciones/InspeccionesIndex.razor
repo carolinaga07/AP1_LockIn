@@ -23,42 +23,66 @@
 
         <div class="card-body">
 
-            <div class="row">
-                <div class="col-3">
-                    <label class="col-form-label">
-                        <strong>Filtrar por</strong>
-                    </label>
-                </div>
+            @* Filtros *@
+            <div class="row align-items-end mb-4">
 
-                <div class="col-4">
-                    <label class="col-form-label">
-                        <strong>Búsqueda</strong>
-                    </label>
-                </div>
-            </div>
-
-            <div class="row align-items-center">
                 <div class="col-3">
-                    <InputSelect class="form-select" @bind-Value="Filtro">
-                        <option value="" disabled>Elija una opción</option>
-                        <option value="Id">Id</option>
+                    <label class="form-label">Filtrar por</label>
+
+                    <InputSelect class="form-select"
+                                 @bind-Value="Filtro">
+                        <option value="">Todos</option>
                         <option value="Responsable">Responsable</option>
                         <option value="Estado">Estado</option>
                     </InputSelect>
                 </div>
 
-                <div class="col-4">
-                    <div class="input-group">
+                @if (Filtro == "Responsable")
+                {
+                    <div class="col-4">
+                        <label class="form-label">Responsable</label>
+
                         <input class="form-control"
                                @bind="ValorFiltro"
-                               placeholder="Buscar" />
-
-                        <button type="button"
-                                class="btn btn-outline-primary bi bi-search"
-                                @onclick="Buscar">
-                        </button>
+                               placeholder="Buscar responsable" />
                     </div>
+                }
+                else if (Filtro == "Estado")
+                {
+                    <div class="col-4">
+                        <label class="form-label">Estado</label>
+
+                        <InputSelect class="form-select"
+                                     @bind-Value="ValorFiltro">
+                            <option value="">Todos los estados</option>
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="EnProceso">En proceso</option>
+                            <option value="Completada">Completada</option>
+                            <option value="Cancelada">Cancelada</option>
+                        </InputSelect>
+                    </div>
+                }
+
+                <div class="col-auto">
+                    <button type="button"
+                            class="btn btn-outline-primary"
+                            title="Buscar"
+                            aria-label="Buscar"
+                            @onclick="Buscar">
+                        <i class="bi bi-search"></i>
+                    </button>
                 </div>
+
+                <div class="col-auto">
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            title="Limpiar filtros"
+                            aria-label="Limpiar filtros"
+                            @onclick="LimpiarFiltros">
+                        <i class="bi bi-eraser"></i>
+                    </button>
+                </div>
+
             </div>
 
             <div class="lock-table-scroll">
@@ -187,7 +211,7 @@
                     <div class="col-md-3">
                         <strong>Fecha</strong>
                         <div>
-                            @inspeccionSeleccionada.Fecha.ToLocalTime().ToString("dd/MM/yyyy")
+                            @(inspeccionSeleccionada.Fecha.ToLocalTime().ToString("dd/MM/yyyy"))
                         </div>
                     </div>
 
@@ -255,7 +279,21 @@
         inspeccionSeleccionada?.Detalles.AsQueryable()
         ?? new List<DetalleInspecciones>().AsQueryable();
 
-    private string Filtro = string.Empty;
+    private string filtro = string.Empty;
+
+    private string Filtro
+    {
+        get => filtro;
+        set
+        {
+            if (filtro != value)
+            {
+                filtro = value;
+                ValorFiltro = string.Empty;
+            }
+        }
+    }
+
     private string ValorFiltro = string.Empty;
 
     protected override async Task OnInitializedAsync()
@@ -288,15 +326,14 @@
 
             resultado = Filtro switch
             {
-                "Id" => resultado.Where(i =>
-                    i.InspeccionId.ToString().Contains(valor)),
-
-                "Responsable" => resultado.Where(i =>
-                    (i.Responsable?.UserName ?? string.Empty)
+                "Responsable" =>
+                    resultado.Where(i =>
+                        (i.Responsable?.UserName ?? string.Empty)
                         .Contains(valor, StringComparison.OrdinalIgnoreCase)),
 
-                "Estado" => resultado.Where(i =>
-                    i.Estado.ToString().Contains(valor, StringComparison.OrdinalIgnoreCase)),
+                "Estado" when Enum.TryParse<EstadoInspeccion>(
+                    valor, out var estado) =>
+                    resultado.Where(i => i.Estado == estado),
 
                 _ => resultado
             };
@@ -313,5 +350,13 @@
     private void CerrarDetalles()
     {
         inspeccionSeleccionada = null;
+    }
+
+    private void LimpiarFiltros()
+    {
+        Filtro = string.Empty;
+        ValorFiltro = string.Empty;
+
+        itemsQueryable = inspecciones.AsQueryable();
     }
 }
