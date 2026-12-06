@@ -324,19 +324,18 @@
         {
             string valor = ValorFiltro.Trim();
 
-            resultado = Filtro switch
+            if (Filtro == "Responsable")
             {
-                "Responsable" =>
-                    resultado.Where(i =>
-                        (i.Responsable?.UserName ?? string.Empty)
-                        .Contains(valor, StringComparison.OrdinalIgnoreCase)),
-
-                "Estado" when Enum.TryParse<EstadoInspeccion>(
-                    valor, out var estado) =>
-                    resultado.Where(i => i.Estado == estado),
-
-                _ => resultado
-            };
+                resultado = resultado.Where(i =>
+                    i.Responsable != null &&
+                    i.Responsable.UserName != null &&
+                    i.Responsable.UserName.ToLower().Contains(valor.ToLower()));
+            }
+            else if (Filtro == "Estado")
+            {
+                resultado = resultado.Where(i =>
+                    i.Estado.ToString().ToLower() == valor.ToLower());
+            }
         }
 
         itemsQueryable = resultado.AsQueryable();
