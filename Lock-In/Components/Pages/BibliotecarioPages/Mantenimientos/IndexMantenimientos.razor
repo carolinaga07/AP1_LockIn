@@ -23,44 +23,69 @@
 
         <div class="card-body">
 
-            <div class="row">
-                <div class="col-3">
-                    <label class="col-form-label">
-                        <strong>Filtrar por</strong>
-                    </label>
-                </div>
+            @* Filtros *@
+            <div class="row align-items-end mb-4">
 
-                <div class="col-4">
-                    <label class="col-form-label">
-                        <strong>Búsqueda</strong>
-                    </label>
-                </div>
-            </div>
-
-            <div class="row align-items-center">
                 <div class="col-3">
-                    <InputSelect class="form-select" @bind-Value="Filtro">
-                        <option value="" disabled>Elija una opción</option>
-                        <option value="Id">Id</option>
+                    <label class="form-label">Filtrar por</label>
+
+                    <InputSelect class="form-select"
+                                 @bind-Value="Filtro">
+                        <option value="">Todos</option>
                         <option value="Responsable">Responsable</option>
                         <option value="Estado">Estado</option>
                     </InputSelect>
                 </div>
 
-                <div class="col-4">
-                    <div class="input-group">
+                @if (Filtro == "Responsable")
+                {
+                    <div class="col-4">
+                        <label class="form-label">Responsable</label>
+
                         <input class="form-control"
                                @bind="ValorFiltro"
-                               placeholder="Buscar" />
-
-                        <button type="button"
-                                class="btn btn-outline-primary bi bi-search"
-                                @onclick="Buscar">
-                        </button>
+                               placeholder="Buscar responsable" />
                     </div>
-                </div>
-            </div>
+                }
+                else if (Filtro == "Estado")
+                {
+                    <div class="col-4">
+                        <label class="form-label">Estado</label>
 
+                        <InputSelect class="form-select"
+                                     @bind-Value="ValorFiltro">
+                            <option value="">Todos los estados</option>
+                            @foreach (var estado in Enum.GetValues<EstadoMantenimiento>())
+                            {
+                                <option value="@estado">
+                                    @FormatearEstado(estado)
+                                </option>
+                            }
+                        </InputSelect>
+                    </div>
+                }
+
+                <div class="col-auto">
+                    <button type="button"
+                            class="btn btn-outline-primary"
+                            title="Buscar"
+                            aria-label="Buscar"
+                            @onclick="Buscar">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+
+                <div class="col-auto">
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            title="Limpiar filtros"
+                            aria-label="Limpiar filtros"
+                            @onclick="LimpiarFiltros">
+                        <i class="bi bi-eraser"></i>
+                    </button>
+                </div>
+
+            </div>
             <div class="lock-table-scroll">
                 <div class="table-responsive mt-3">
 
@@ -174,9 +199,7 @@
                     <div class="col-md-3">
                         <strong>Fecha de registro</strong>
                         <div>
-                            @mantenimientoSeleccionado.FechaRegistro
-                            .ToLocalTime()
-                            .ToString("dd/MM/yyyy")
+                            @(mantenimientoSeleccionado.FechaRegistro.ToLocalTime().ToString("dd/MM/yyyy"))
                         </div>
                     </div>
 
@@ -263,7 +286,21 @@
         mantenimientoSeleccionado?.Detalles.AsQueryable()
         ?? new List<DetalleMantenimientos>().AsQueryable();
 
-    private string Filtro = string.Empty;
+    private string filtro = string.Empty;
+
+    private string Filtro
+    {
+        get => filtro;
+        set
+        {
+            if (filtro != value)
+            {
+                filtro = value;
+                ValorFiltro = string.Empty;
+            }
+        }
+    }
+
     private string ValorFiltro = string.Empty;
 
     protected override async Task OnInitializedAsync()
@@ -294,16 +331,18 @@
         {
             string valor = ValorFiltro.Trim();
 
-            resultado = Filtro switch
+            if (Filtro == "Responsable")
             {
-                "Id" => resultado.Where(m => m.MantenimientoId.ToString().Contains(valor)),
-                "Responsable" => resultado.Where(m =>
-                    (m.UsuarioResponsable?.UserName ?? string.Empty)
-                        .Contains(valor, StringComparison.OrdinalIgnoreCase)),
-                "Estado" => resultado.Where(m =>
-                    m.Estado.ToString().Contains(valor, StringComparison.OrdinalIgnoreCase)),
-                _ => resultado
-            };
+                resultado = resultado.Where(m =>
+                    m.UsuarioResponsable != null &&
+                    m.UsuarioResponsable.UserName != null &&
+                    m.UsuarioResponsable.UserName.ToLower().Contains(valor.ToLower()));
+            }
+            else if (Filtro == "Estado")
+            {
+                resultado = resultado.Where(m =>
+                    m.Estado.ToString().ToLower() == valor.ToLower());
+            }
         }
 
         itemsQueryable = resultado.AsQueryable();
@@ -324,4 +363,12 @@
         EstadoMantenimiento.EnProceso => "En Proceso",
         _ => estado.ToString()
     };
+
+    private void LimpiarFiltros()
+    {
+        Filtro = string.Empty;
+        ValorFiltro = string.Empty;
+
+        itemsQueryable = mantenimientos.AsQueryable();
+    }
 }

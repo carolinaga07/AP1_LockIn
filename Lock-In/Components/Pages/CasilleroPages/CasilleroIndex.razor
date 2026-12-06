@@ -19,36 +19,81 @@
         <div class="card-body">
             @*labels*@
             <div class="row">
+                @* Filtros *@
+                <div class="row align-items-end mb-4">
 
-                @*filtar*@
-                <div class="col-3">
-                    <label class="col-form-label"><strong>Filtrar por</strong></label>
-                </div>
+                    <div class="col-3">
+                        <label class="form-label">Filtrar por</label>
 
-                @*valor filtro*@
-                <div class="col-4">
-                    <label class="col-form-label"><strong>B&uacute;squeda</strong></label>
-                </div>
-            </div>
-
-            @*inputs y botones*@
-            <div class="row align-items-center">
-                @*filtro*@
-                <div class="col-3">
-                    <InputSelect class="form-select" @bind-Value="Filtro">
-                        <option value="" selected disabled>Elija una opci&oacute;n</option>
-                        <option value="Id">Id</option>
-                        <option value="Fila">Fila</option>
-                    </InputSelect>
-                </div>
-                @*Busqueda*@
-                <div class="col-4">
-                    <div class="input-group">
-                        <input class="form-control" @bind="ValorFiltro" placeholder="Buscar" />
-                        <button type="button" class="btn btn-outline-primary bi bi-search" @onclick="Buscar"></button>
+                        <InputSelect class="form-select"
+                                     @bind-Value="Filtro">
+                            <option value="">Todos</option>
+                            <option value="Numero">Número</option>
+                            <option value="Fila">Fila</option>
+                            <option value="Estado">Estado</option>
+                        </InputSelect>
                     </div>
+
+                    @if (Filtro == "Numero")
+                    {
+                        <div class="col-4">
+                            <label class="form-label">Número</label>
+
+                            <input type="number"
+                                   min="1"
+                                   class="form-control"
+                                   @bind="ValorFiltro"
+                                   placeholder="Número de casillero" />
+                        </div>
+                    }
+                    else if (Filtro == "Fila")
+                    {
+                        <div class="col-4">
+                            <label class="form-label">Fila</label>
+
+                            <input type="number"
+                                   min="1"
+                                   class="form-control"
+                                   @bind="ValorFiltro"
+                                   placeholder="Número de fila" />
+                        </div>
+                    }
+                    else if (Filtro == "Estado")
+                    {
+                        <div class="col-4">
+                            <label class="form-label">Estado</label>
+
+                            <InputSelect class="form-select"
+                                         @bind-Value="ValorFiltro">
+                                <option value="">Todos los estados</option>
+                                <option value="Disponible">Disponible</option>
+                                <option value="Ocupado">Ocupado</option>
+                                <option value="Inaccesible">Inaccesible</option>
+                            </InputSelect>
+                        </div>
+                    }
+
+                    <div class="col-auto">
+                        <button type="button"
+                                class="btn btn-outline-primary"
+                                title="Buscar"
+                                aria-label="Buscar"
+                                @onclick="Buscar">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+
+                    <div class="col-auto">
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                title="Limpiar filtros"
+                                aria-label="Limpiar filtros"
+                                @onclick="LimpiarFiltros">
+                            <i class="bi bi-eraser"></i>
+                        </button>
+                    </div>
+
                 </div>
-             </div>
             
              
             <div class="table-responsive mt-3">
@@ -122,32 +167,102 @@
 
         </div>
     </div>
+  </div>
 </div>
 
 @code {
     private IQueryable<Casilleros>? itemsQueryable;
-    public string Filtro { get; set; } = string.Empty;
+    private string filtro = string.Empty;
+
+    public string Filtro
+    {
+        get => filtro;
+        set
+        {
+            if (filtro != value)
+            {
+                filtro = value;
+                ValorFiltro = string.Empty;
+            }
+        }
+    }
+
     public string ValorFiltro { get; set; } = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
         var result = await casillerosService.GetList(c => c.CasilleroId > 0);
         itemsQueryable = result.Value.AsQueryable();
+        await CargarCasilleros();
     }
 
     private async Task Buscar()
     {
-        if (ValorFiltro.Trim() != "" && Filtro == "Id")
+        if (string.IsNullOrWhiteSpace(ValorFiltro))
         {
-            int idBuscado = int.Parse(ValorFiltro);
-            var result= await casillerosService.GetList(c => c.CasilleroId == idBuscado);
-            itemsQueryable = result.Value.AsQueryable();
+            await CargarCasilleros();
+            return;
         }
-        else if (ValorFiltro.Trim() != "" && Filtro == "Fila")
+
+        if (Filtro == "Numero")
         {
-            int filaBuscada = int.Parse(ValorFiltro);
-            var result = await casillerosService.GetList(c => c.Fila == filaBuscada);
-            itemsQueryable = result.Value.AsQueryable();
+            if (!int.TryParse(ValorFiltro, out _))
+                return;
+
+            int numero = int.Parse(ValorFiltro);
+
+            var resultado = await casillerosService.GetList(
+                c => c.Numero == numero);
+
+            if (resultado.IsSuccess)
+                itemsQueryable = resultado.Value.AsQueryable();
+        }
+        else if (Filtro == "Fila")
+        {
+            if (!int.TryParse(ValorFiltro, out _))
+                return;
+
+            int fila = int.Parse(ValorFiltro);
+
+            var resultado = await casillerosService.GetList(
+                c => c.Fila == fila);
+
+            if (resultado.IsSuccess)
+                itemsQueryable = resultado.Value.AsQueryable();
+        }
+        else if (Filtro == "Estado")
+        {
+            var resultado = await casillerosService.GetList(
+                c => c.Estado.ToString() == ValorFiltro);
+
+            if (resultado.IsSuccess)
+                itemsQueryable = resultado.Value.AsQueryable();
+        }
+        else
+        {
+            await CargarCasilleros();
+        }
+    }
+
+    private async Task LimpiarFiltros()
+    {
+        Filtro = string.Empty;
+        ValorFiltro = string.Empty;
+
+        await CargarCasilleros();
+    }
+
+    private async Task CargarCasilleros()
+    {
+        var resultado = await casillerosService.GetList(c => true);
+
+        if (resultado.IsSuccess)
+        {
+            itemsQueryable = resultado.Value.AsQueryable();
+        }
+        else
+        {
+            toastService.ShowError(resultado.Error.Description);
         }
     }
 }

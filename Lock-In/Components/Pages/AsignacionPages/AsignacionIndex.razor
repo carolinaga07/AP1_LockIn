@@ -19,30 +19,67 @@
                 <div class="alert alert-info">@Mensaje</div>
             }
 
-            <div class="row">
-                <div class="col-3">
-                    <label class="col-form-label"><strong>Filtrar por</strong></label>
-                </div>
-                <div class="col-4">
-                    <label class="col-form-label"><strong>B&uacute;squeda</strong></label>
-                </div>
-            </div>
+            @* Filtros *@
+            <div class="row align-items-end mb-4">
 
-            <div class="row align-items-center">
                 <div class="col-3">
-                    <InputSelect class="form-select" @bind-Value="Filtro">
-                        <option value="" selected disabled>Elija una opci&oacute;n</option>
+                    <label class="form-label">Filtrar por</label>
+
+                    <InputSelect class="form-select"
+                                 @bind-Value="Filtro">
+                        <option value="">Todos</option>
                         <option value="Estado">Estado</option>
                         <option value="Casillero">Casillero</option>
                     </InputSelect>
                 </div>
 
-                <div class="col-4">
-                    <div class="input-group">
-                        <input class="form-control" @bind="ValorFiltro" placeholder="Buscar" />
-                        <button type="button" class="btn btn-outline-primary bi bi-search" @onclick="Buscar"></button>
+                @if (Filtro == "Estado")
+                {
+                    <div class="col-4">
+                        <label class="form-label">Estado</label>
+
+                        <InputSelect class="form-select"
+                                     @bind-Value="ValorFiltro">
+                            <option value="">Todos los estados</option>
+                            <option value="PendienteEntrega">Pendiente de entrega</option>
+                            <option value="Activa">Activa</option>
+                            <option value="Finalizada">Finalizada</option>
+                        </InputSelect>
                     </div>
+                }
+                else if (Filtro == "Casillero")
+                {
+                    <div class="col-4">
+                        <label class="form-label">Casillero</label>
+
+                        <input type="number"
+                               min="1"
+                               class="form-control"
+                               @bind="ValorFiltro"
+                               placeholder="ID del casillero" />
+                    </div>
+                }
+
+                <div class="col-auto">
+                    <button type="button"
+                            class="btn btn-outline-primary"
+                            title="Buscar"
+                            aria-label="Buscar"
+                            @onclick="Buscar">
+                        <i class="bi bi-search"></i>
+                    </button>
                 </div>
+
+                <div class="col-auto">
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            title="Limpiar filtros"
+                            aria-label="Limpiar filtros"
+                            @onclick="LimpiarFiltros">
+                        <i class="bi bi-eraser"></i>
+                    </button>
+                </div>
+
             </div>
 
            <div class="lock-table-scroll">
@@ -157,7 +194,21 @@
 @code {
     private IQueryable<Asignaciones> itemsQueryable = Enumerable.Empty<Asignaciones>().AsQueryable();
 
-    public string Filtro { get; set; } = string.Empty;
+    private string filtro = string.Empty;
+
+    public string Filtro
+    {
+        get => filtro;
+        set
+        {
+            if (filtro != value)
+            {
+                filtro = value;
+                ValorFiltro = string.Empty;
+            }
+        }
+    }
+
     public string ValorFiltro { get; set; } = string.Empty;
     public string Mensaje { get; set; } = string.Empty;
 
@@ -172,20 +223,31 @@
 
     private async Task Buscar()
     {
-        if (ValorFiltro.Trim() != "" && Filtro == "Estado")
+        if (Filtro == "Estado" &&
+            !string.IsNullOrWhiteSpace(ValorFiltro))
         {
-            var resultEstado = await asignacionesService.GetList(a => a.Estado.ToString().ToLower().Contains(ValorFiltro.ToLower()));
-            itemsQueryable = resultEstado.Value.AsQueryable();
+            if (Enum.TryParse<EstadoAsignacion>(
+                ValorFiltro, out var estado))
+            {
+                var resultado = await asignacionesService.GetList(
+                    a => a.Estado == estado);
+
+                if (resultado.IsSuccess)
+                    itemsQueryable = resultado.Value.AsQueryable();
+            }
         }
-        else if (ValorFiltro.Trim() != "" && Filtro == "Casillero" && int.TryParse(ValorFiltro.Trim(), out int casilleroId))
+        else if (Filtro == "Casillero" &&
+                 int.TryParse(ValorFiltro, out int casilleroId))
         {
-            var resultCasillero = await asignacionesService.GetList(a => a.CasilleroId == casilleroId);
-            itemsQueryable = resultCasillero.Value.AsQueryable();
+            var resultado = await asignacionesService.GetList(
+                a => a.CasilleroId == casilleroId);
+
+            if (resultado.IsSuccess)
+                itemsQueryable = resultado.Value.AsQueryable();
         }
         else
         {
-            var result = await asignacionesService.GetList(a => a.AsignacionId > 0);
-            itemsQueryable = result.Value.AsQueryable();
+            await CargarAsignaciones();
         }
     }
 
@@ -243,5 +305,13 @@
         {
             toastService.ShowError("No se ha podido finalizar la asignación.");
         }
+    }
+
+    private async Task LimpiarFiltros()
+    {
+        Filtro = string.Empty;
+        ValorFiltro = string.Empty;
+
+        await CargarAsignaciones();
     }
 }
