@@ -376,6 +376,9 @@ public class SolicitudesService(
         // Notificar al estudiante en tiempo real
         await NotificarEnTiempoReal(estudiante.ApplicationUserId);
 
+        // Notificar al diagrama de casilleros
+        await NotificarCambioCasillerosEnTiempoReal();
+
         return Result.Success();
 
 
@@ -508,6 +511,18 @@ public class SolicitudesService(
         catch (Exception ex)
         {
             Console.WriteLine($"Error al publicar evento: {ex}");
+        }
+    }
+
+    private async Task NotificarCambioCasillerosEnTiempoReal()
+    {
+        try
+        {
+            await tiempoRealService.NotificarCasillerosActualizados();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al publicar cambio de casilleros: {ex}");
         }
     }
 
