@@ -21,28 +21,65 @@
 
         <div class="card-body">
 
-            <div class="row align-items-center">
+            @* Filtros *@
+            <div class="row align-items-end mb-4">
+
                 <div class="col-3">
-                    <InputSelect class="form-select" @bind-Value="Filtro">
-                        <option value="">Elija una opción</option>
+                    <label class="form-label">Filtrar por</label>
+
+                    <InputSelect class="form-select"
+                                 @bind-Value="Filtro">
+                        <option value="">Todos</option>
                         <option value="Nombre">Nombre</option>
-                        <Component />
                         <option value="Rol">Rol</option>
                     </InputSelect>
                 </div>
 
-                <div class="col-4">
-                    <div class="input-group">
+                @if (Filtro == "Nombre")
+                {
+                    <div class="col-4">
+                        <label class="form-label">Nombre</label>
+
                         <input class="form-control"
                                @bind="ValorFiltro"
-                               placeholder="Buscar usuario" />
-
-                        <button type="button"
-                                class="btn btn-outline-primary bi bi-search"
-                                @onclick="Buscar">
-                        </button>
+                               placeholder="Buscar por nombre" />
                     </div>
+                }
+                else if (Filtro == "Rol")
+                {
+                    <div class="col-4">
+                        <label class="form-label">Rol</label>
+
+                        <InputSelect class="form-select"
+                                     @bind-Value="ValorFiltro">
+                            <option value="">Todos los roles</option>
+                            <option value="Administrador">Administrador</option>
+                            <option value="Bibliotecario">Bibliotecario</option>
+                            <option value="Estudiante">Estudiante</option>
+                        </InputSelect>
+                    </div>
+                }
+
+                <div class="col-auto">
+                    <button type="button"
+                            class="btn btn-outline-primary"
+                            title="Buscar"
+                            aria-label="Buscar"
+                            @onclick="Buscar">
+                        <i class="bi bi-search"></i>
+                    </button>
                 </div>
+
+                <div class="col-auto">
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            title="Limpiar filtros"
+                            aria-label="Limpiar filtros"
+                            @onclick="LimpiarFiltros">
+                        <i class="bi bi-eraser"></i>
+                    </button>
+                </div>
+
             </div>
             <QuickGrid Items="ListaUsuarios.AsQueryable()"
                        Class="table table-hover text-center mt-3">
@@ -104,7 +141,7 @@
         roles = await UsuariosService.ObtenerRoles();
     }
 
-    private void Buscar()
+    private async Task Buscar()
     {
         if (Filtro == "Nombre")
         {
@@ -131,5 +168,13 @@
         {
             ListaUsuarios = TodosUsuarios.ToList();
         }
+    }
+
+    private async Task LimpiarFiltros()
+    {
+        Filtro = string.Empty;
+        ValorFiltro = string.Empty;
+
+        await Buscar();
     }
 }

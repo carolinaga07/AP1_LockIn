@@ -68,20 +68,23 @@
 
                 <div class="col-auto">
                     <button type="button"
-                            class="btn btn-outline-primary bi bi-search"
+                            class="btn btn-outline-primary"
+                            title="Buscar"
+                            aria-label="Buscar"
                             @onclick="Buscar">
-                        Buscar
+                        <i class="bi bi-search"></i>
                     </button>
                 </div>
 
                 <div class="col-auto">
                     <button type="button"
                             class="btn btn-outline-secondary"
+                            title="Limpiar filtros"
+                            aria-label="Limpiar filtros"
                             @onclick="LimpiarFiltros">
-                        Limpiar
+                        <i class="bi bi-eraser"></i>
                     </button>
                 </div>
-
             </div>
 
             @* Tabla de solicitudes *@
@@ -380,7 +383,20 @@
     </div>
 </div>
 @code {
-    public string Filtro { get; set; } = string.Empty;
+    private string filtro = string.Empty;
+
+    public string Filtro
+    {
+        get => filtro;
+        set
+        {
+            if (filtro != value)
+            {
+                filtro = value;
+                ValorFiltro = string.Empty;
+            }
+        }
+    }
     public string ValorFiltro { get; set; } = string.Empty;
 
     public List<Solicitudes> ListaSolicitudes { get; set; } = new();
