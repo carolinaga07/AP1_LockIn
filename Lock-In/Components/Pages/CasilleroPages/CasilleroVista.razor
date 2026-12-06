@@ -5,6 +5,7 @@
 @attribute [Authorize(Roles ="Administrador,Bibliotecario,Estudiante")]
 
 @inject CasillerosService casillerosService
+@inject NotificacionesTiempoRealService tiempoRealService
 @inject SolicitudesService solicitudesService
 @inject AuthenticationStateProvider authenticationStateProvider
 @inject ToastService toastService
@@ -174,11 +175,27 @@
     protected override async Task OnInitializedAsync()
     {
         authenticationStateProvider.AuthenticationStateChanged += AuthenticationStateChanged;
+        tiempoRealService.OnCasillerosActualizados += ManejarCambioCasillerosAsync;
 
         var authState = await authenticationStateProvider.GetAuthenticationStateAsync();
         ActualizarEstadoAutenticacion(authState);
 
         await CargarCasilleros();
+    }
+
+    private async Task ManejarCambioCasillerosAsync()
+    {
+        await InvokeAsync(async () =>
+        {
+            await CargarCasilleros();
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        authenticationStateProvider.AuthenticationStateChanged -= AuthenticationStateChanged;
+        tiempoRealService.OnCasillerosActualizados -= ManejarCambioCasillerosAsync;
     }
 
     private void AuthenticationStateChanged(Task<AuthenticationState> authenticationStateTask)
@@ -201,11 +218,6 @@
     {
         EsEstudiante = authState.User.IsInRole("Estudiante");
         usuarioId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier);
-    }
-
-    public void Dispose()
-    {
-        authenticationStateProvider.AuthenticationStateChanged -= AuthenticationStateChanged;
     }
 
     private async Task CargarCasilleros()
@@ -355,6 +367,4 @@
                 return "#416849";
         }
     }
-
-    
 }
