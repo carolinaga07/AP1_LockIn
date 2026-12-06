@@ -174,9 +174,7 @@
                     <div class="col-md-3">
                         <strong>Fecha de registro</strong>
                         <div>
-                            @mantenimientoSeleccionado.FechaRegistro
-                            .ToLocalTime()
-                            .ToString("dd/MM/yyyy")
+                            @(mantenimientoSeleccionado.FechaRegistro.ToLocalTime().ToString("dd/MM/yyyy"))
                         </div>
                     </div>
 
