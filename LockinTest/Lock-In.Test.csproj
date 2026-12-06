@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Lock-In.Infrastructure\Lock-In.Infrastructure.csproj" />
+    <ProjectReference Include="..\Lock-In\Lock-In.csproj" />
   </ItemGroup>
 
 </Project>
