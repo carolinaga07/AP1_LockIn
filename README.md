@@ -294,3 +294,15 @@ Lock-In busca proporcionar una solución organizada y eficiente para la administ
 Mediante la digitalización de los procesos, permite reducir el trabajo manual, mejorar el control de disponibilidad, mantener registros de las asignaciones y facilitar el seguimiento de incidentes.
 
 La integración con Registro.API amplía sus funcionalidades al permitir la gestión independiente de las penalizaciones por pérdida de llaves.
+
+
+## Diagrama de base de datos
+
+La base de datos de Lock-In está alojada en Azure SQL Database
+y utiliza SQL Server como sistema de gestión.
+
+El siguiente diagrama entidad-relación representa las tablas
+del sistema, sus atributos, claves primarias y relaciones.
+
+![Diagrama entidad-relación de Lock-In](docs/diagrama-base-datos.png)
+
