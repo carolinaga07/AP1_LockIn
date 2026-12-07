@@ -296,6 +296,48 @@ Mediante la digitalización de los procesos, permite reducir el trabajo manual, 
 La integración con Registro.API amplía sus funcionalidades al permitir la gestión independiente de las penalizaciones por pérdida de llaves.
 
 
+## Integración con Registro.API
+
+Lock-In incorpora una integración con Registro.API,
+un servicio REST independiente encargado de gestionar
+las penalizaciones económicas por pérdida de llaves.
+
+### Funcionamiento
+
+Cuando un estudiante pierde una llave, el personal
+autorizado registra el incidente en Lock-In.
+
+El sistema almacena la información de la pérdida
+y la envía a Registro.API mediante solicitudes HTTP.
+
+Registro.API procesa la información y registra
+la penalización en su propia base de datos SQLite.
+
+### Operaciones disponibles
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | /api/penalizaciones | Consultar penalizaciones |
+| GET | /api/penalizaciones/{id} | Consultar por ID |
+| GET | /api/penalizaciones/matricula/{matricula} | Buscar por matrícula |
+| POST | /api/penalizaciones | Registrar penalización |
+| PATCH | /api/penalizaciones/{id}/pagar | Registrar pago |
+| PATCH | /api/penalizaciones/{id}/anular | Anular penalización |
+
+### Seguridad
+
+La comunicación con Registro.API está protegida
+mediante una clave de acceso enviada en la
+cabecera X-API-Key.
+
+### Independencia de los sistemas
+
+Lock-In utiliza SQL Server como base de datos principal,
+mientras que Registro.API utiliza SQLite.
+
+Ambos sistemas funcionan de manera independiente
+y se comunican mediante una API REST.
+
 ## Diagrama de base de datos
 
 La base de datos de Lock-In está alojada en Azure SQL Database
