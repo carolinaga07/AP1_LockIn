@@ -114,8 +114,10 @@
                         </TemplateColumn>
 
                         <TemplateColumn Title="Estado"
-                             SortBy="@(GridSort<Mantenimientos>.ByAscending(m => m.Estado))">
-                            @FormatearEstado(context.Estado)
+                                        SortBy="@(GridSort<Mantenimientos>.ByAscending(m => m.Estado))">
+                            <span class="badge-estado-pill @ObtenerClaseEstado(context.Estado)">
+                                @FormatearEstado(context.Estado)
+                            </span>
                         </TemplateColumn>
 
                         <TemplateColumn Title="Opciones">
@@ -242,19 +244,19 @@
                         <TemplateColumn Title="Resultado">
                             @if (context.ReparacionExitosa == true)
                             {
-                                <span class="badge bg-success">
+                                <span class="badge-mantenimiento-no ">
                                     Exitoso
                                 </span>
                             }
                             else if (context.ReparacionExitosa == false)
                             {
-                                <span class="badge bg-danger">
+                                <span class="badge-mantenimiento-si">
                                     Fallido
                                 </span>
                             }
                             else
                             {
-                                <span class="badge bg-secondary">
+                                <span class="badge-mantenimiento-amarillo">
                                     Pendiente
                                 </span>
                             }
@@ -300,6 +302,14 @@
             }
         }
     }
+
+    private static string ObtenerClaseEstado(EstadoMantenimiento estado) => estado switch
+    {
+        EstadoMantenimiento.Pendiente => "badge-estado-pendiente",
+        EstadoMantenimiento.EnProceso => "badge-estado-en-proceso",
+        EstadoMantenimiento.Finalizado => "estado-badge estado-exito",
+        _ => "badge-estado-pendiente"
+    };
 
     private string ValorFiltro = string.Empty;
 

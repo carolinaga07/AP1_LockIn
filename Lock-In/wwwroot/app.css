@@ -1980,3 +1980,12 @@ a.btn.btn-mantenimiento-amarillo,
     .lock-table-scroll table.lock-grid-azul thead th a {
         color: #FFFFFF !important;
     }
+.badge-estado-pendiente {
+    background-color: #FDEAB6 !important;
+    color: #8A5A14 !important;
+}
+
+.badge-estado-en-proceso {
+    background-color: #E2DFF5 !important;
+    color: #4E457A !important;
+}

@@ -368,6 +368,13 @@ else if (inspeccion != null)
         if (inspeccion == null || guardando)
             return;
 
+        if (string.IsNullOrWhiteSpace(inspeccion.Observaciones))
+        {
+            toastService.ShowError(
+                "Debe ingresar las observaciones generales de la inspección.");
+            return;
+        }
+
         if (!inspeccion.Detalles.Any())
         {
             toastService.ShowError(
