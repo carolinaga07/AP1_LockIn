@@ -18,8 +18,10 @@
 
     <div class="col-md-2">
         <label class="form-label">Condición</label>
-
-        <InputSelect class="form-select" @bind-Value="Condicion">
+        <InputSelect class="form-select"
+                     Value="@Condicion"
+                     ValueChanged="@((CondicionCasillero nuevaCondicion) => CambiarCondicion(nuevaCondicion))"
+                     ValueExpression="@(() => Condicion)">
             <option value="@CondicionCasillero.Bueno">Bueno</option>
             <option value="@CondicionCasillero.Regular">Regular</option>
             <option value="@CondicionCasillero.Deteriorado">Deteriorado</option>
@@ -74,6 +76,13 @@
     private string? Observaciones { get; set; }
     private bool RequiereMantenimiento { get; set; }
     private string? ErrorMessage { get; set; }
+
+    private void CambiarCondicion(CondicionCasillero nuevaCondicion)
+    {
+        Condicion = nuevaCondicion;
+        RequiereMantenimiento = nuevaCondicion is CondicionCasillero.Deteriorado
+            or CondicionCasillero.Inaccesible;
+    }
 
     private async Task Agregar()
     {

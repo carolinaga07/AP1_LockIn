@@ -276,9 +276,17 @@
 
             inspeccion.ResponsableId = usuarioId;
 
+            if (string.IsNullOrWhiteSpace(inspeccion.Observaciones))
+            {
+                toastService.ShowError(
+                    "Debe ingresar las observaciones generales de la inspección.");
+
+                return;
+            }
+
             // 3. Validar el formulario
 
-            if ( await editContext.ValidateAsync())
+            if ( !await editContext.ValidateAsync())
             {
                 toastService.ShowError(
                     "Revise los campos obligatorios de la inspección.");

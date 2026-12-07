@@ -36,7 +36,7 @@
                     </div>
 
                     <div class="col-md-3">
-                        <label class="form-label">Inspección (opcional)</label>
+                        <label class="form-label">Inspección (Si aplica)</label>
                         <InputNumber class="form-control" @bind-Value="mantenimiento.InspeccionId" />
                     </div>
 
@@ -347,8 +347,15 @@
                 return;
             }
 
+            if (string.IsNullOrWhiteSpace(mantenimiento.Observaciones))
+            {
+                toastService.ShowError("Debe ingresar las observaciones generales.");
+                return;
+            }
+
             var authState = await AuthenticationStateTask;
             var usuarioId = authState.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
 
             if (string.IsNullOrWhiteSpace(usuarioId))
             {
