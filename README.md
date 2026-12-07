@@ -1,7 +1,6 @@
 # LOCK-IN
 ## Sistema de Gestión de Casilleros
-## Link de proyecto en Azure 
-[Acceda a la publicacion](https://lockinapi-guemh6csf5b8d5b5.westus-01.azurewebsites.net/)
+
 ## Credenciales de inicio de sesion 
 
 | Rol | Correo | Contraseña |
