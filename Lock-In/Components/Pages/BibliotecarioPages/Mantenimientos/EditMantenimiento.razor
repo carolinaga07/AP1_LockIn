@@ -16,14 +16,6 @@
             <h5 class="card-title mb-0">
                 Editar Mantenimiento #@MantenimientoId
             </h5>
-
-            <button type="button"
-                    class="btn btn-outline-secondary btn-sm"
-                    disabled="@guardando"
-                    @onclick="Volver">
-                <i class="bi bi-arrow-left me-1"></i>
-                Volver
-            </button>
         </div>
 
         <div class="card-body p-4">
@@ -52,8 +44,8 @@
                         </div>
 
                         <div class="col-md-3">
-                            <label class="form-label">Inspección (opcional)</label>
-                            <InputNumber class="form-control" @bind-Value="mantenimiento.InspeccionId" />
+                            <label class="form-label">Inspección (Si aplica)</label>
+                            <InputNumber class="form-control" @bind-Value="mantenimiento.InspeccionId" readonly />
                         </div>
 
                         <div class="col-md-3">
@@ -88,7 +80,7 @@
                         @if (detalleEnEdicion is not null)
                         {
                             <button type="button"
-                                    class="btn btn-outline-secondary btn-sm"
+                                    class="btn btn-secondary btn-sm"
                                     @onclick="LimpiarCamposDetalle">
                                 Nuevo detalle
                             </button>
@@ -175,15 +167,15 @@
                             <TemplateColumn Title="Resultado" Context="d">
                                 @if (d.ReparacionExitosa == true)
                                 {
-                                    <span class="badge bg-success">Exitoso</span>
+                                    <span class="badge badge-mantenimiento-no">Exitoso</span>
                                 }
                                 else if (d.ReparacionExitosa == false)
                                 {
-                                    <span class="badge bg-danger">Fallido</span>
+                                    <span class="badge badge-mantenimiento-si">Fallido</span>
                                 }
                                 else
                                 {
-                                    <span class="badge bg-secondary">Pendiente</span>
+                                    <span class="badge-mantenimiento-amarillo">Pendiente</span>
                                 }
                             </TemplateColumn>
 
@@ -207,9 +199,8 @@
                                     </button>
 
                                     <button type="button"
-                                            class="btn btn-outline-danger btn-sm"
+                                            class="btn btn-outline-danger bi bi-trash btn-sm"
                                             @onclick="() => EliminarDetalle(d)">
-                                        Eliminar
                                     </button>
                                 </div>
                             </TemplateColumn>
@@ -415,6 +406,12 @@
             if (AuthenticationStateTask == null)
             {
                 toastService.ShowError("No se pudo obtener la autenticación.");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(mantenimiento.Observaciones))
+            {
+                toastService.ShowError("Debe ingresar las observaciones generales.");
                 return;
             }
 
