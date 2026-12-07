@@ -55,12 +55,12 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Documentación solo en desarrollo
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
 
-    app.MapScalarApiReference();
-}
+// Documentación OpenAPI
+app.MapOpenApi();
+
+// Interfaz Scalar
+app.MapScalarApiReference();
 
 app.UseHttpsRedirection();
 
